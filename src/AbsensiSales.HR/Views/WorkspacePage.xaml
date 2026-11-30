@@ -8,121 +8,160 @@
     BackgroundColor="{StaticResource Background}"
     Shell.NavBarIsVisible="False">
 
-    <Grid Padding="14" RowDefinitions="*" ColumnDefinitions="280,*" ColumnSpacing="14">
+    <Grid Padding="14" RowDefinitions="*" ColumnDefinitions="260,*" ColumnSpacing="14">
 
-        <!-- Sidebar melayang -->
-        <controls:FloatingCard Grid.Column="0" Style="{StaticResource SidebarCard}">
-            <ScrollView>
-                <VerticalStackLayout Spacing="2">
+        <!-- Sidebar -->
+        <controls:FloatingCard Grid.Column="0" Style="{StaticResource SidebarCard}" Padding="16,18">
+            <Grid RowDefinitions="Auto,*,Auto">
 
-                    <!-- Logo -->
-                    <HorizontalStackLayout Spacing="10" Margin="8,0,0,16">
-                        <Image Source="logo_jejak.png" WidthRequest="26" HeightRequest="26" Aspect="AspectFit" VerticalOptions="Center" />
-                        <Label Text="Jejak Sales" TextColor="{StaticResource TextPrimary}" FontSize="17" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                <!-- Brand -->
+                <HorizontalStackLayout Grid.Row="0" Spacing="10" Margin="4,0,0,18" VerticalOptions="Center">
+                    <Border BackgroundColor="{StaticResource Primary}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            WidthRequest="30"
+                            HeightRequest="30"
+                            VerticalOptions="Center">
+                        <Label Text="JS"
+                               TextColor="{StaticResource OnPrimary}"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="13"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="Jejak Sales"
+                           TextColor="{StaticResource TextPrimary}"
+                           FontSize="17"
+                           FontFamily="OpenSansSemibold"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <!-- Menu -->
+                <ScrollView Grid.Row="1">
+                    <VerticalStackLayout Spacing="2">
+
+                        <Label Text="MENU" TextColor="{StaticResource TextSecondary}" FontSize="11" FontFamily="OpenSansSemibold" Margin="12,0,0,6" />
+
+                        <controls:FloatingCard x:Name="ItemDashboard" Style="{StaticResource MenuItemActive}" Margin="0,1">
+                            <HorizontalStackLayout Spacing="10">
+                                <Label x:Name="IkonDashboard" Text="&#xe871;" Style="{StaticResource MenuIcon}" TextColor="{StaticResource OnPrimary}" />
+                                <Label x:Name="LabelDashboard" Text="Dashboard" TextColor="{StaticResource OnPrimary}" FontFamily="OpenSansSemibold" FontSize="14" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <controls:FloatingCard.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="MenuDashboard_Tapped" />
+                            </controls:FloatingCard.GestureRecognizers>
+                        </controls:FloatingCard>
+
+                        <controls:FloatingCard x:Name="ItemAbsensi" Style="{StaticResource MenuItem}" Margin="0,1">
+                            <HorizontalStackLayout Spacing="10">
+                                <Label x:Name="IkonAbsensi" Text="&#xf0c5;" Style="{StaticResource MenuIcon}" />
+                                <Label x:Name="LabelAbsensi" Text="Absensi" TextColor="{StaticResource TextPrimary}" FontSize="14" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <controls:FloatingCard.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="MenuAbsensi_Tapped" />
+                            </controls:FloatingCard.GestureRecognizers>
+                        </controls:FloatingCard>
+
+                        <controls:FloatingCard x:Name="ItemLaporan" Style="{StaticResource MenuItem}" Margin="0,1">
+                            <HorizontalStackLayout Spacing="10">
+                                <Label x:Name="IkonLaporan" Text="&#xe873;" Style="{StaticResource MenuIcon}" />
+                                <Label x:Name="LabelLaporan" Text="Laporan" TextColor="{StaticResource TextPrimary}" FontSize="14" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <controls:FloatingCard.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="MenuLaporan_Tapped" />
+                            </controls:FloatingCard.GestureRecognizers>
+                        </controls:FloatingCard>
+
+                        <Label Text="KEPEGAWAIAN" TextColor="{StaticResource TextSecondary}" FontSize="11" FontFamily="OpenSansSemibold" Margin="12,14,0,6" />
+
+                        <controls:FloatingCard x:Name="ItemApproval" Style="{StaticResource MenuItem}" Margin="0,1">
+                            <HorizontalStackLayout Spacing="10">
+                                <Label x:Name="IkonApproval" Text="&#xe614;" Style="{StaticResource MenuIcon}" />
+                                <Label x:Name="LabelApproval" Text="Perizinan" TextColor="{StaticResource TextPrimary}" FontSize="14" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <controls:FloatingCard.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="MenuApproval_Tapped" />
+                            </controls:FloatingCard.GestureRecognizers>
+                        </controls:FloatingCard>
+
+                        <controls:FloatingCard x:Name="ItemMaster" Style="{StaticResource MenuItem}" Margin="0,1">
+                            <HorizontalStackLayout Spacing="10">
+                                <Label x:Name="IkonMaster" Text="&#xe1a1;" Style="{StaticResource MenuIcon}" />
+                                <Label x:Name="LabelMaster" Text="Data master" TextColor="{StaticResource TextPrimary}" FontSize="14" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <controls:FloatingCard.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="MenuMaster_Tapped" />
+                            </controls:FloatingCard.GestureRecognizers>
+                        </controls:FloatingCard>
+
+                        <controls:FloatingCard x:Name="ItemPayroll" Style="{StaticResource MenuItem}" Margin="0,1">
+                            <HorizontalStackLayout Spacing="10">
+                                <Label x:Name="IkonPayroll" Text="&#xef63;" Style="{StaticResource MenuIcon}" />
+                                <Label x:Name="LabelPayroll" Text="Payroll" TextColor="{StaticResource TextPrimary}" FontSize="14" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <controls:FloatingCard.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="MenuPayroll_Tapped" />
+                            </controls:FloatingCard.GestureRecognizers>
+                        </controls:FloatingCard>
+
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- Keluar -->
+                <Border Grid.Row="2"
+                        BackgroundColor="{StaticResource LogoutBackground}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 10"
+                        HeightRequest="42"
+                        Margin="0,16,0,0">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="Logout_Tapped" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label Text="&#xe9ba;"
+                               FontFamily="MaterialIcons"
+                               FontSize="16"
+                               TextColor="{StaticResource White}"
+                               VerticalOptions="Center" />
+                        <Label Text="Keluar"
+                               TextColor="{StaticResource White}"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="14"
+                               VerticalOptions="Center" />
                     </HorizontalStackLayout>
+                </Border>
 
-                    <Label Text="MENU" TextColor="{StaticResource TextSecondary}" FontSize="11" FontFamily="OpenSansSemibold" Margin="12,0,0,6" />
-
-                    <!-- Item menu -->
-                    <controls:FloatingCard x:Name="ItemDashboard" Style="{StaticResource MenuItemActive}" Margin="0,1">
-                        <HorizontalStackLayout Spacing="10">
-                            <Label x:Name="IkonDashboard" Text="&#xe871;" Style="{StaticResource MenuIcon}" TextColor="{StaticResource OnPrimary}" />
-                            <Label x:Name="LabelDashboard" Text="Dashboard" TextColor="{StaticResource OnPrimary}" FontFamily="OpenSansSemibold" FontSize="14" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                        <controls:FloatingCard.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="MenuDashboard_Tapped" />
-                        </controls:FloatingCard.GestureRecognizers>
-                    </controls:FloatingCard>
-
-                    <controls:FloatingCard x:Name="ItemAbsensi" Style="{StaticResource MenuItem}" Margin="0,1">
-                        <HorizontalStackLayout Spacing="10">
-                            <Label Text="&#xf0c5;" Style="{StaticResource MenuIcon}" />
-                            <Label x:Name="LabelAbsensi" Text="Absensi" TextColor="{StaticResource TextPrimary}" FontFamily="OpenSansSemibold" FontSize="14" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                        <controls:FloatingCard.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="MenuAbsensi_Tapped" />
-                        </controls:FloatingCard.GestureRecognizers>
-                    </controls:FloatingCard>
-
-                    <controls:FloatingCard x:Name="ItemLaporan" Style="{StaticResource MenuItem}" Margin="0,1">
-                        <HorizontalStackLayout Spacing="10">
-                            <Label x:Name="IkonLaporan" Text="&#xe873;" Style="{StaticResource MenuIcon}" />
-                            <Label x:Name="LabelLaporan" Text="Laporan" TextColor="{StaticResource TextPrimary}" FontSize="14" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                        <controls:FloatingCard.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="MenuLaporan_Tapped" />
-                        </controls:FloatingCard.GestureRecognizers>
-                    </controls:FloatingCard>
-
-                    <Label Text="KEPEGAWAIAN" TextColor="{StaticResource TextSecondary}" FontSize="11" FontFamily="OpenSansSemibold" Margin="12,14,0,6" />
-
-                    <controls:FloatingCard x:Name="ItemApproval" Style="{StaticResource MenuItem}" Margin="0,1">
-                        <HorizontalStackLayout Spacing="10">
-                            <Label x:Name="IkonApproval" Text="&#xe614;" Style="{StaticResource MenuIcon}" />
-                            <Label x:Name="LabelApproval" Text="Perizinan" TextColor="{StaticResource TextPrimary}" FontSize="14" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                        <controls:FloatingCard.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="MenuApproval_Tapped" />
-                        </controls:FloatingCard.GestureRecognizers>
-                    </controls:FloatingCard>
-
-                    <controls:FloatingCard x:Name="ItemMaster" Style="{StaticResource MenuItem}" Margin="0,1">
-                        <HorizontalStackLayout Spacing="10">
-                            <Label x:Name="IkonMaster" Text="&#xe1a1;" Style="{StaticResource MenuIcon}" />
-                            <Label x:Name="LabelMaster" Text="Data master" TextColor="{StaticResource TextPrimary}" FontSize="14" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                        <controls:FloatingCard.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="MenuMaster_Tapped" />
-                        </controls:FloatingCard.GestureRecognizers>
-                    </controls:FloatingCard>
-
-                    <controls:FloatingCard x:Name="ItemPayroll" Style="{StaticResource MenuItem}" Margin="0,1">
-                        <HorizontalStackLayout Spacing="10">
-                            <Label x:Name="IkonPayroll" Text="&#xef63;" Style="{StaticResource MenuIcon}" />
-                            <Label x:Name="LabelPayroll" Text="Payroll" TextColor="{StaticResource TextPrimary}" FontSize="14" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                        <controls:FloatingCard.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="MenuPayroll_Tapped" />
-                        </controls:FloatingCard.GestureRecognizers>
-                    </controls:FloatingCard>
-
-                    <!-- Info akun HR yang sedang login -->
-                    <Border BackgroundColor="{StaticResource NavySoft}" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12" Margin="0,14,0,4">
-                        <VerticalStackLayout Spacing="2">
-                            <Label Text="AKUN HR" TextColor="{StaticResource TextSecondary}" FontSize="10" FontFamily="OpenSansSemibold" />
-                            <Label x:Name="LabelNamaAkun" Text="-" TextColor="{StaticResource TextPrimary}" FontFamily="OpenSansSemibold" FontSize="13" />
-                            <Label x:Name="LabelEmailAkun" Text="-" TextColor="{StaticResource TextSecondary}" FontSize="11" />
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <Border BackgroundColor="Transparent" StrokeThickness="0" Padding="12,8">
-                        <HorizontalStackLayout Spacing="8">
-                            <Label Text="&#xe9ba;" FontFamily="MaterialIcons" FontSize="16" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
-                            <Label Text="Keluar" TextColor="{StaticResource TextSecondary}" FontSize="13">
-                                <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="Logout_Tapped" />
-                                </Label.GestureRecognizers>
-                            </Label>
-                        </HorizontalStackLayout>
-                    </Border>
-
-                </VerticalStackLayout>
-            </ScrollView>
+            </Grid>
         </controls:FloatingCard>
 
-        <!-- Konten -->
+        <!-- Area konten -->
         <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="14">
 
-            <!-- Top bar melayang -->
-            <controls:FloatingCard Grid.Row="0" Style="{StaticResource TopBarCard}">
-                <Grid ColumnDefinitions="*,Auto" Padding="4,0">
-                    <Label Grid.Column="0" x:Name="LabelBreadcrumb" Text="Operasional / Pemantauan absensi" TextColor="{StaticResource TextSecondary}" FontSize="13" VerticalOptions="Center" />
-                    <HorizontalStackLayout Grid.Column="1" Spacing="12" VerticalOptions="Center">
-                        <Label Text="ADMIN HR" Style="{StaticResource BadgeInfo}" />
-                        <Label x:Name="LabelNamaPengguna" Text="-" TextColor="{StaticResource TextPrimary}" FontSize="13" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
+            <!-- Top header bar -->
+            <Border Grid.Row="0"
+                    BackgroundColor="{StaticResource Surface}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="20,10">
+                <Grid RowDefinitions="Auto,1" RowSpacing="0">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,2">
+                        <Label Grid.Column="0"
+                               x:Name="LabelBreadcrumb"
+                               Text="Operasional / Pemantauan absensi"
+                               TextColor="{StaticResource TextSecondary}"
+                               FontSize="13"
+                               VerticalOptions="Center" />
+                        <Label Grid.Column="1"
+                               x:Name="LabelNamaPengguna"
+                               Text="-"
+                               TextColor="#1F2937"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="13"
+                               VerticalOptions="Center" />
+                    </Grid>
+                    <BoxView Grid.Row="1" HeightRequest="1" BackgroundColor="{StaticResource Border}" />
                 </Grid>
-            </controls:FloatingCard>
+            </Border>
 
             <!-- Frame halaman -->
             <Frame x:Name="ContentFrame" Grid.Row="1" Padding="0" HasShadow="False" BackgroundColor="Transparent" />

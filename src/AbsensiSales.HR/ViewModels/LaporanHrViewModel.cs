@@ -12,14 +12,18 @@ public partial class LaporanHrViewModel : ObservableObject
     private readonly ApiService _api;
     private readonly Services.HrNavigationService _nav;
     private readonly List<KunjunganDto> _semua = new();
+    private readonly List<KunjunganTabelItem> _terfilter = new();
 
     public LaporanHrViewModel(ApiService api, Services.HrNavigationService nav)
     {
         _api = api;
         _nav = nav;
+        Paginasi.Berubah += (_, _) => TampilkanHalaman();
     }
 
     public ObservableCollection<KunjunganTabelItem> DaftarKunjungan { get; } = new();
+
+    public Paginasi Paginasi { get; } = new(7);
 
     [ObservableProperty]
     private string _judulTanggal = string.Empty;
@@ -47,6 +51,9 @@ public partial class LaporanHrViewModel : ObservableObject
 
     [ObservableProperty]
     private KunjunganTabelItem? _kunjunganTerpilih;
+
+    [ObservableProperty]
+    private bool _isDetailTerbuka;
 
     [ObservableProperty]
     private string _pesanError = string.Empty;
@@ -99,11 +106,11 @@ public partial class LaporanHrViewModel : ObservableObject
             _ => _semua
         };
 
-        DaftarKunjungan.Clear();
+        _terfilter.Clear();
         foreach (var kunjungan in hasil
                      .OrderByDescending(k => ApiMapper.Waktu(k.WaktuCheckin)))
         {
-            DaftarKunjungan.Add(new KunjunganTabelItem
+            _terfilter.Add(new KunjunganTabelItem
             {
                 Id = kunjungan.IdKunjungan,
                 NamaSales = string.IsNullOrWhiteSpace(kunjungan.NamaSales)
@@ -127,7 +134,8 @@ public partial class LaporanHrViewModel : ObservableObject
             });
         }
 
-        JumlahHasil = $"{DaftarKunjungan.Count} hasil - seluruh waktu dalam WIB";
+        Paginasi.Atur(_terfilter.Count, 1);
+        JumlahHasil = $"{_terfilter.Count} hasil - seluruh waktu dalam WIB";
     }
 
     private static string FormatLokasi(KunjunganDto kunjungan)
@@ -162,6 +170,34 @@ public partial class LaporanHrViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void TampilkanDetail(KunjunganTabelItem? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        KunjunganTerpilih = item;
+        IsDetailTerbuka = true;
+    }
+
+    [RelayCommand]
+    private void TutupDetail()
+    {
+        IsDetailTerbuka = false;
+        KunjunganTerpilih = null;
+    }
+
+    private void TampilkanHalaman()
+    {
+        DaftarKunjungan.Clear();
+        foreach (var item in Paginasi.Potong(_terfilter))
+        {
+            DaftarKunjungan.Add(item);
+        }
+    }
+
+    [RelayCommand]
     private async Task EksporAsync()
     {
         try
@@ -175,7 +211,7 @@ public partial class LaporanHrViewModel : ObservableObject
                 "Sales,NIP,Toko,Kode toko,Waktu check-in,Waktu check-out,Lokasi,Status"
             };
 
-            foreach (var item in DaftarKunjungan)
+            foreach (var item in _terfilter)
             {
                 baris.Add(string.Join(',', new[]
                 {

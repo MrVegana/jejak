@@ -9,14 +9,24 @@ public partial class MonitoringViewModel : ObservableObject
 {
     private readonly ApiService _api;
     private readonly Services.HrNavigationService _nav;
+    private readonly List<SalesMonitorItem> _semuaSales = new();
 
     public MonitoringViewModel(ApiService api, Services.HrNavigationService nav)
     {
         _api = api;
         _nav = nav;
+        Paginasi.Berubah += (_, _) => TampilkanHalaman();
     }
 
     public ObservableCollection<SalesMonitorItem> DaftarSales { get; } = new();
+
+    public Paginasi Paginasi { get; } = new(7);
+
+    [ObservableProperty]
+    private SalesMonitorItem? _detailTerpilih;
+
+    [ObservableProperty]
+    private bool _isDetailTerbuka;
 
     [ObservableProperty]
     private string _totalSales = "0";
@@ -61,7 +71,7 @@ public partial class MonitoringViewModel : ObservableObject
         AdaError = PesanError.Length > 0;
 
         int hadir = 0;
-        DaftarSales.Clear();
+        _semuaSales.Clear();
 
         foreach (var sales in daftarSales)
         {
@@ -78,7 +88,7 @@ public partial class MonitoringViewModel : ObservableObject
 
             var terakhir = kunjunganSales.FirstOrDefault();
 
-            DaftarSales.Add(new SalesMonitorItem
+            _semuaSales.Add(new SalesMonitorItem
             {
                 Inisial = ApiMapper.Inisial(sales.Nama),
                 Nama = sales.Nama,
@@ -89,6 +99,8 @@ public partial class MonitoringViewModel : ObservableObject
                 SalesId = sales.IdSales
             });
         }
+
+        Paginasi.Atur(_semuaSales.Count, 1);
 
         int jumlahBelumAbsen = Math.Max(0, daftarSales.Count - hadir);
 
@@ -116,7 +128,7 @@ public partial class MonitoringViewModel : ObservableObject
     [RelayCommand]
     private async Task KirimPengingatAsync()
     {
-        var belumAbsen = DaftarSales
+        var belumAbsen = _semuaSales
             .Where(sales => !sales.Hadir)
             .Select(sales => sales.Nama)
             .ToList();
@@ -134,5 +146,33 @@ public partial class MonitoringViewModel : ObservableObject
             "Sales belum absen",
             string.Join(Environment.NewLine, belumAbsen),
             "OK");
+    }
+
+    [RelayCommand]
+    private void BukaDetail(SalesMonitorItem? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        DetailTerpilih = item;
+        IsDetailTerbuka = true;
+    }
+
+    [RelayCommand]
+    private void TutupDetail()
+    {
+        IsDetailTerbuka = false;
+        DetailTerpilih = null;
+    }
+
+    private void TampilkanHalaman()
+    {
+        DaftarSales.Clear();
+        foreach (var item in Paginasi.Potong(_semuaSales))
+        {
+            DaftarSales.Add(item);
+        }
     }
 }

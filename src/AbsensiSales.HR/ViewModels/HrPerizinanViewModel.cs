@@ -18,9 +18,21 @@ public partial class HrPerizinanViewModel : ObservableObject
     public HrPerizinanViewModel(ApiService api)
     {
         _api = api;
+        Paginasi.Berubah += (_, _) => TampilkanHalaman();
     }
 
     public ObservableCollection<PermohonanItem> DaftarPerizinan { get; } = new();
+
+    public Paginasi Paginasi { get; } = new(7);
+
+    [ObservableProperty]
+    private PermohonanItem? _detailTerpilih;
+
+    [ObservableProperty]
+    private bool _isDetailTerbuka;
+
+    [ObservableProperty]
+    private bool _tidakAdaData = true;
 
     [ObservableProperty]
     private string _totalPerizinan = "0";
@@ -56,11 +68,7 @@ public partial class HrPerizinanViewModel : ObservableObject
             _semua.AddRange(hasil.Data.Select(PermohonanItem.DariApi));
         }
 
-        DaftarPerizinan.Clear();
-        foreach (var item in _semua)
-        {
-            DaftarPerizinan.Add(item);
-        }
+        Paginasi.Atur(_semua.Count, 1);
 
         PerbaruiRingkasan();
         UpdatePada = $"Diperbarui {DateTime.Now.ToString("dd MMM yyyy HH.mm", CultureInfo.GetCultureInfo("id-ID"))} WIB";
@@ -151,6 +159,36 @@ public partial class HrPerizinanViewModel : ObservableObject
 
     [RelayCommand]
     private async Task SegarkanAsync() => await MuatAsync();
+
+    [RelayCommand]
+    private void BukaDetail(PermohonanItem? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        DetailTerpilih = item;
+        IsDetailTerbuka = true;
+    }
+
+    [RelayCommand]
+    private void TutupDetail()
+    {
+        IsDetailTerbuka = false;
+        DetailTerpilih = null;
+    }
+
+    private void TampilkanHalaman()
+    {
+        DaftarPerizinan.Clear();
+        foreach (var item in Paginasi.Potong(_semua))
+        {
+            DaftarPerizinan.Add(item);
+        }
+
+        TidakAdaData = DaftarPerizinan.Count == 0;
+    }
 
     private void PerbaruiRingkasan()
     {

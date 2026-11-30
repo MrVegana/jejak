@@ -16,16 +16,16 @@ public class SoftShadowView : GraphicsView, IDrawable
         BindableProperty.Create(nameof(CornerRadius), typeof(double), typeof(SoftShadowView), 16d, propertyChanged: OnGambarUlang);
 
     public static readonly BindableProperty ShadowColorProperty =
-        BindableProperty.Create(nameof(ShadowColor), typeof(Color), typeof(SoftShadowView), Color.FromArgb("#FFF7DB"), propertyChanged: OnGambarUlang);
+        BindableProperty.Create(nameof(ShadowColor), typeof(Color), typeof(SoftShadowView), Colors.Black, propertyChanged: OnGambarUlang);
 
     public static readonly BindableProperty ShadowOpacityProperty =
-        BindableProperty.Create(nameof(ShadowOpacity), typeof(double), typeof(SoftShadowView), 0.5d, propertyChanged: OnGambarUlang);
+        BindableProperty.Create(nameof(ShadowOpacity), typeof(double), typeof(SoftShadowView), 0.15d, propertyChanged: OnGambarUlang);
 
     public static readonly BindableProperty ShadowRadiusProperty =
-        BindableProperty.Create(nameof(ShadowRadius), typeof(double), typeof(SoftShadowView), 12d, propertyChanged: OnGambarUlang);
+        BindableProperty.Create(nameof(ShadowRadius), typeof(double), typeof(SoftShadowView), 8d, propertyChanged: OnGambarUlang);
 
     public static readonly BindableProperty ShadowOffsetProperty =
-        BindableProperty.Create(nameof(ShadowOffset), typeof(double), typeof(SoftShadowView), 5d, propertyChanged: OnGambarUlang);
+        BindableProperty.Create(nameof(ShadowOffset), typeof(double), typeof(SoftShadowView), 2d, propertyChanged: OnGambarUlang);
 
     public double CornerRadius
     {

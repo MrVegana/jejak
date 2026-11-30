@@ -12,14 +12,18 @@ public partial class PayrollViewModel : ObservableObject
 {
     private readonly ApiService _api;
     private readonly PdfService _pdfService;
+    private readonly List<PayrollItem> _semuaGaji = new();
 
     public PayrollViewModel(ApiService api, PdfService pdfService)
     {
         _api = api;
         _pdfService = pdfService;
+        Paginasi.Berubah += (_, _) => TampilkanHalaman();
     }
 
     public ObservableCollection<PayrollItem> DaftarGaji { get; } = new();
+
+    public Paginasi Paginasi { get; } = new(7);
 
     [ObservableProperty]
     private string _periode = string.Empty;
@@ -50,7 +54,8 @@ public partial class PayrollViewModel : ObservableObject
         var hasil = await _api.GetPenggajianAsync(PeriodeApi);
         if (!hasil.Sukses || hasil.Data is null)
         {
-            DaftarGaji.Clear();
+            _semuaGaji.Clear();
+            Paginasi.Atur(0, 1);
             PesanError = hasil.Pesan;
             AdaError = true;
             RekapSiap = "Rekap gaji belum dapat dimuat.";
@@ -66,10 +71,10 @@ public partial class PayrollViewModel : ObservableObject
         TotalHariKerja = $"{data.HariKerjaBulanan} hari";
         TotalKunjunganTarget = $"{data.TargetKunjungan} kunjungan";
 
-        DaftarGaji.Clear();
+        _semuaGaji.Clear();
         foreach (var item in data.Items)
         {
-            DaftarGaji.Add(new PayrollItem
+            _semuaGaji.Add(new PayrollItem
             {
                 NamaSales = item.NamaSales,
                 KodeSales = item.NomorSales,
@@ -85,7 +90,9 @@ public partial class PayrollViewModel : ObservableObject
             });
         }
 
-        var totalKunjungan = DaftarGaji.Sum(item => item.KunjunganToko);
+        Paginasi.Atur(_semuaGaji.Count, 1);
+
+        var totalKunjungan = _semuaGaji.Sum(item => item.KunjunganToko);
         RekapSiap = $"{totalKunjungan} kunjungan valid tercatat - siap ditinjau";
     }
 
@@ -105,7 +112,7 @@ public partial class PayrollViewModel : ObservableObject
     [RelayCommand]
     private async Task SetujuiRekapAsync()
     {
-        if (DaftarGaji.Count == 0)
+        if (_semuaGaji.Count == 0)
         {
             await Shell.Current.DisplayAlert(
                 "Belum ada data",
@@ -135,7 +142,7 @@ public partial class PayrollViewModel : ObservableObject
         try
         {
             var filePath = item is null
-                ? await _pdfService.BuatRekapGajiAsync(DaftarGaji, Periode)
+                ? await _pdfService.BuatRekapGajiAsync(_semuaGaji, Periode)
                 : await _pdfService.BuatSlipGajiAsync(item, Periode);
 
             await Launcher.Default.OpenAsync(new OpenFileRequest
@@ -150,6 +157,15 @@ public partial class PayrollViewModel : ObservableObject
                 "Gagal mencetak slip",
                 $"File PDF tidak dapat dibuat atau dibuka.\n\n{ex.Message}",
                 "OK");
+        }
+    }
+
+    private void TampilkanHalaman()
+    {
+        DaftarGaji.Clear();
+        foreach (var item in Paginasi.Potong(_semuaGaji))
+        {
+            DaftarGaji.Add(item);
         }
     }
 }
