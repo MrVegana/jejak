@@ -1,8 +1,22 @@
 <Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+  </Configurations>
   <Folder Name="/src/">
-    <Project Path="src/AbsensiSales.Core/AbsensiSales.Core.csproj" />
-    <Project Path="src/AbsensiSales.Face/AbsensiSales.Face.csproj" />
-    <Project Path="src/AbsensiSales.HR/AbsensiSales.HR.csproj" />
-    <Project Path="src/AbsensiSales.Mobile/AbsensiSales.Mobile.csproj" />
+    <Project Path="src/AbsensiSales.Core/AbsensiSales.Core.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="src/AbsensiSales.Face/AbsensiSales.Face.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="src/AbsensiSales.HR/AbsensiSales.HR.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+      <Deploy Solution="*|x64" />
+    </Project>
+    <Project Path="src/AbsensiSales.Mobile/AbsensiSales.Mobile.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+      <Deploy Solution="*|x64" />
+    </Project>
   </Folder>
 </Solution>
