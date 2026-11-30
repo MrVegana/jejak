@@ -23,6 +23,12 @@
                     VerticalOptions="Center" />
         </Grid>
 
+        <Label Grid.Row="1"
+               Text="{Binding PesanError}"
+               IsVisible="{Binding AdaError}"
+               TextColor="{StaticResource Danger}"
+               FontSize="12" />
+
         <!-- Ringkasan -->
         <Grid Grid.Row="1" ColumnDefinitions="{OnIdiom Default='*,*,*,*', Phone='*,*'}"
               RowDefinitions="{OnIdiom Default='Auto', Phone='Auto,Auto'}"
@@ -58,13 +64,13 @@
         </Grid>
 
         <!-- Info terakhir diperbarui -->
-        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
             <Label Grid.Column="0" Text="Daftar pengajuan" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
             <Label Grid.Column="1" Text="{Binding UpdatePada}" FontSize="12" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
         </Grid>
 
         <!-- Daftar perizinan -->
-        <CollectionView Grid.Row="3"
+        <CollectionView Grid.Row="4"
                         ItemsSource="{Binding DaftarPerizinan}"
                         SelectionMode="None">
             <CollectionView.ItemsLayout>
@@ -104,7 +110,6 @@
 
                                 <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                                     <Label Text="{Binding NamaSales}" FontFamily="OpenSansSemibold" FontSize="16" />
-                                    <Label Text="{Binding Jabatan}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
                                     <Label Text="{Binding Nip, StringFormat='NIP {0}'}" FontSize="11" TextColor="{StaticResource TextSecondary}" />
                                 </VerticalStackLayout>
 

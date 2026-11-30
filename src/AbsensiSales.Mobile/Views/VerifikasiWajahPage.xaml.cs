@@ -15,6 +15,9 @@ public partial class VerifikasiWajahPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+
+        // Dipanggil juga saat kembali dari halaman pendaftaran wajah,
+        // sehingga status token diperiksa ulang otomatis.
         _viewModel.OnAppearing();
     }
 }

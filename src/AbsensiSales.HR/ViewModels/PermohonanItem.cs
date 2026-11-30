@@ -1,5 +1,5 @@
 using System.Globalization;
-using AbsensiSales.Core.Models;
+using AbsensiSales.Core.Api;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AbsensiSales.HR.ViewModels;
@@ -13,7 +13,6 @@ public partial class PermohonanItem : ObservableObject
     public required int Id { get; init; }
     public int SalesId { get; init; }
     public required string NamaSales { get; init; }
-    public string Jabatan { get; init; } = "Sales Lapangan";
     public required string Nip { get; init; }
     public required string Jenis { get; init; }
     public required string Periode { get; init; }
@@ -51,28 +50,30 @@ public partial class PermohonanItem : ObservableObject
             .Take(2)
             .Select(part => char.ToUpperInvariant(part[0])));
 
-    /// <summary>Memetakan data SQLite ke model tampilan perizinan.</summary>
-    public static PermohonanItem DariData(Permohonan permohonan, Sales? sales) => new()
+    /// <summary>Memetakan response permohonan.php ke model tampilan perizinan.</summary>
+    public static PermohonanItem DariApi(PermohonanDto permohonan) => new()
     {
-        Id = permohonan.Id,
-        SalesId = permohonan.SalesId,
-        NamaSales = sales?.Nama ?? "Karyawan",
-        Jabatan = "Sales Lapangan",
-        Nip = sales?.Nip ?? "-",
+        Id = permohonan.IdPermohonan,
+        SalesId = permohonan.IdSales,
+        NamaSales = string.IsNullOrWhiteSpace(permohonan.NamaSales)
+            ? "Karyawan"
+            : permohonan.NamaSales!,
+        Nip = string.IsNullOrWhiteSpace(permohonan.NomorSales)
+            ? "-"
+            : permohonan.NomorSales!,
         Jenis = permohonan.Jenis,
         Periode = FormatRentang(permohonan.TanggalMulai, permohonan.TanggalSelesai),
-        Alasan = permohonan.Alasan,
+        Alasan = string.IsNullOrWhiteSpace(permohonan.Alasan)
+            ? "-"
+            : permohonan.Alasan!,
         Lampiran = string.IsNullOrWhiteSpace(permohonan.Lampiran)
             ? "Tanpa lampiran"
-            : permohonan.Lampiran,
-        Diajukan = permohonan.DiajukanPada,
-        Status = permohonan.Status switch
-        {
-            nameof(StatusPermohonan.Disetujui) => "Approved",
-            nameof(StatusPermohonan.Ditolak) => "Rejected",
-            _ => "Pending"
-        },
-        CatatanHr = permohonan.CatatanHr
+            : permohonan.Lampiran!,
+        Diajukan = ApiMapper.TanggalJam(permohonan.CreatedAt),
+        Status = ApiMapper.StatusPermohonan(permohonan.Status),
+        CatatanHr = string.IsNullOrWhiteSpace(permohonan.CatatanHr)
+            ? "-"
+            : permohonan.CatatanHr!
     };
 
     public static string FormatRentang(string mulai, string selesai)

@@ -13,6 +13,11 @@
 
             <Label Text="Pemantauan absensi sales" Style="{StaticResource PageTitle}" Margin="0,0,0,4" />
             <Label Text="Pantau kehadiran, bukti kunjungan, dan status verifikasi dari seluruh sales di satu tempat." Style="{StaticResource PageSubtitle}" Margin="0,0,0,16" />
+            <Label Text="{Binding PesanError}"
+                   IsVisible="{Binding AdaError}"
+                   TextColor="{StaticResource Danger}"
+                   FontSize="12"
+                   Margin="0,0,0,8" />
 
             <!-- Kartu statistik -->
             <Grid ColumnDefinitions="{OnIdiom Default='*,*,*,*', Phone='*,*'}"
@@ -136,7 +141,7 @@
                     <Label Text="{Binding RingkasanTindakLanjut}" Style="{StaticResource PageSubtitle}" />
                     <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="10" HorizontalOptions="Start">
                         <Button Grid.Column="0" Text="Buka laporan >" Style="{StaticResource SecondaryButton}" Command="{Binding BukaLaporanCommand}" />
-                        <Button Grid.Column="1" Text="Kirim pengingat" Style="{StaticResource PrimaryButton}" Command="{Binding KirimPengingatCommand}" />
+                        <Button Grid.Column="1" Text="Lihat yang belum absen" Style="{StaticResource PrimaryButton}" Command="{Binding KirimPengingatCommand}" />
                     </Grid>
                 </VerticalStackLayout>
             </controls:FloatingCard>

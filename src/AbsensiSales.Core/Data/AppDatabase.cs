@@ -4,9 +4,9 @@ using SQLite;
 namespace AbsensiSales.Core.Data;
 
 /// <summary>
-/// Akses database SQLite lokal mengikuti pola repository dari dokumentasi
-/// Microsoft Learn (.NET MAUI - "Local data" / "Databases").
-/// File database disimpan di folder data aplikasi.
+/// Akses database SQLite lokal. Aplikasi Mobile sekarang mengambil seluruh data
+/// dari backend API, jadi file database dibuat kosong tanpa data contoh.
+/// Struktur tabel tetap disediakan untuk kebutuhan cache/offline di masa depan.
 /// </summary>
 public class AppDatabase
 {

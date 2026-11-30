@@ -27,6 +27,11 @@
 
                 <Label Text="Data master" Style="{StaticResource PageTitle}" Margin="0,0,0,4" />
                 <Label Text="Kelola data sales dan toko mitra yang menjadi rujukan sistem absensi." Style="{StaticResource PageSubtitle}" Margin="0,0,0,16" />
+                <Label Text="{Binding PesanError}"
+                       IsVisible="{Binding AdaError}"
+                       TextColor="{StaticResource Danger}"
+                       FontSize="12"
+                       Margin="0,0,0,8" />
 
                 <!-- Segmented tab Sales / Toko -->
                 <controls:FloatingCard Style="{StaticResource Card}" Padding="4">
@@ -195,7 +200,7 @@
 
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <VerticalStackLayout Grid.Column="0" Spacing="3">
-                                <Label Text="Tambah sales" Style="{StaticResource SectionTitle}" FontSize="20" />
+                                <Label Text="{Binding FormSalesJudul}" Style="{StaticResource SectionTitle}" FontSize="20" />
                                 <Label Text="Lengkapi data akun sales yang akan memakai aplikasi mobile." Style="{StaticResource PageSubtitle}" FontSize="12" />
                             </VerticalStackLayout>
                             <Button Grid.Column="1"
@@ -239,6 +244,7 @@
                                 <Border Style="{StaticResource FormInputBorder}">
                                     <Entry Text="{Binding FormSalesPassword}" Placeholder="Minimal 6 karakter" IsPassword="True" />
                                 </Border>
+                                <Label Text="{Binding FormSalesPasswordHint}" Style="{StaticResource FormHint}" />
                             </VerticalStackLayout>
 
                             <VerticalStackLayout Grid.Row="2" Grid.Column="0" Spacing="4">
@@ -253,7 +259,7 @@
                                 <Border Style="{StaticResource FormInputBorder}">
                                     <Entry Text="{Binding FormSalesFoto}" Placeholder="nama_sales.jpg" />
                                 </Border>
-                                <Label Text="Opsional. Letakkan file di folder reference_faces." Style="{StaticResource FormHint}" />
+                                <Label Text="Opsional. Butuh kolom wilayah di 04_kolom_admin_hr.sql." Style="{StaticResource FormHint}" />
                             </VerticalStackLayout>
                         </Grid>
 
@@ -289,7 +295,7 @@
 
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <VerticalStackLayout Grid.Column="0" Spacing="3">
-                                <Label Text="Tambah toko" Style="{StaticResource SectionTitle}" FontSize="20" />
+                                <Label Text="{Binding FormTokoJudul}" Style="{StaticResource SectionTitle}" FontSize="20" />
                                 <Label Text="Lengkapi data toko mitra beserta koordinat GPS dan radius absensi." Style="{StaticResource PageSubtitle}" FontSize="12" />
                             </VerticalStackLayout>
                             <Button Grid.Column="1"
@@ -340,6 +346,20 @@
                                 <Border Style="{StaticResource FormInputBorder}">
                                     <Entry Text="{Binding FormTokoTelepon}" Placeholder="0812 3456 7890" Keyboard="Telephone" />
                                 </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Spacing="4">
+                                <Label Text="Link Google Maps (otomatis mengisi latitude &amp; longitude)" Style="{StaticResource FormLabel}" />
+                                <Border Style="{StaticResource InputCard}">
+                                    <Entry Text="{Binding FormTokoUrlMaps}" Placeholder="Tempel link dari sales, mis. https://maps.app.goo.gl/..." />
+                                </Border>
+                                <Label Text="{Binding InfoKoordinat}" IsVisible="{Binding AdaInfoKoordinat}" Style="{StaticResource FormHint}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding InfoKoordinatGagal}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Danger}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
                             </VerticalStackLayout>
 
                             <VerticalStackLayout Grid.Row="{OnIdiom Default=3, Phone=5}" Grid.Column="0" Spacing="4">

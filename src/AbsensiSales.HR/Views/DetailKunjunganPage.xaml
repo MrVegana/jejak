@@ -11,7 +11,12 @@
     <ScrollView>
         <VerticalStackLayout Style="{StaticResource PageContainer}">
 
-            <Label Text="{Binding Judul}" Style="{StaticResource PageTitle}" Margin="0,0,0,16" />
+            <Label Text="{Binding Judul}" Style="{StaticResource PageTitle}" Margin="0,0,0,4" />
+            <Label Text="{Binding PesanError}"
+                   IsVisible="{Binding AdaError}"
+                   TextColor="{StaticResource Danger}"
+                   FontSize="12"
+                   Margin="0,0,0,12" />
 
             <!-- Sales -->
             <controls:FloatingCard Style="{StaticResource Card}">
@@ -80,8 +85,11 @@
                 <controls:FloatingCard Grid.Column="0" Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Bukti wajah" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                        <Border BackgroundColor="{StaticResource Navy}" StrokeThickness="0" StrokeShape="RoundRectangle 10" HeightRequest="140">
-                            <Label Text="WAJAH" FontSize="40" TextColor="{StaticResource TextOnNavy}" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <Border BackgroundColor="{StaticResource NavySoft}" StrokeThickness="0" StrokeShape="RoundRectangle 10" HeightRequest="140">
+                            <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center">
+                                <Label Text="&#xe86c;" FontFamily="MaterialIcons" FontSize="34" TextColor="{StaticResource PrimaryDark}" HorizontalOptions="Center" />
+                                <Label Text="{Binding InfoWajah}" FontSize="13" TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
                         </Border>
                         <Label Text="{Binding SkorWajahText}" FontSize="12" TextColor="{StaticResource Success}" />
                         <Label Text="{Binding WajahStatus}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
@@ -92,8 +100,13 @@
                                        Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="8">
                         <Label Text="Foto toko" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                        <Border BackgroundColor="{StaticResource Navy}" StrokeThickness="0" StrokeShape="RoundRectangle 10" HeightRequest="140">
-                            <Label Text="TOKO" FontSize="40" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <Border BackgroundColor="{StaticResource NavySoft}" StrokeThickness="0" StrokeShape="RoundRectangle 10" HeightRequest="140"
+                                IsVisible="{Binding AdaFoto}">
+                            <Image Source="{Binding FotoUrl}" Aspect="AspectFill" />
+                        </Border>
+                        <Border BackgroundColor="{StaticResource NavySoft}" StrokeThickness="0" StrokeShape="RoundRectangle 10" HeightRequest="140"
+                                IsVisible="{Binding TidakAdaFoto}">
+                            <Label Text="Foto belum tersedia" FontSize="13" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
                         <Label Text="{Binding FotoStatus}" FontSize="12" TextColor="{StaticResource Success}" />
                     </VerticalStackLayout>

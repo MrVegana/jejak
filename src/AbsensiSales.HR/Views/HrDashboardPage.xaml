@@ -24,6 +24,12 @@
                         VerticalOptions="Center" />
             </Grid>
 
+            <Label Text="{Binding PesanError}"
+                   IsVisible="{Binding AdaError}"
+                   TextColor="{StaticResource Danger}"
+                   FontSize="12"
+                   Margin="0,0,0,10" />
+
             <!-- Statistik utama -->
             <Grid ColumnDefinitions="{OnIdiom Default='*,*,*', Phone='*,*'}"
                   RowDefinitions="{OnIdiom Default='Auto', Phone='Auto,Auto'}"
