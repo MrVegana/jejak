@@ -13,4 +13,7 @@ public partial class KunjunganTabelItem
     public required string Status { get; init; }
     public required bool AdaWajah { get; init; }
     public required bool AdaFoto { get; init; }
+
+    public string InfoWajah => AdaWajah ? "Terverifikasi" : "Tidak tersedia";
+    public string InfoFoto => AdaFoto ? "Tersedia" : "Tidak tersedia";
 }

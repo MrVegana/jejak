@@ -3,50 +3,60 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- Palet "Jejak Sales" versi DESKTOP HR: kanvas krem hangat,
-         aksen kuning pastel, semua warna solid (tanpa gradient).
-         Semua nilai di sini dipakai ulang lewat StaticResource. -->
+    <!-- Palet "Jejak Sales" versi DESKTOP HR.
+         Kanvas warm off-white, kartu putih bersih, aksen kuning solid,
+         dan bayangan abu-abu netral yang sangat halus. -->
 
     <!-- Kanvas & permukaan -->
-    <Color x:Key="Background">#F9F6EE</Color>
+    <Color x:Key="Background">#F6F5F0</Color>
     <Color x:Key="Surface">#FFFFFF</Color>
-    <Color x:Key="SurfaceAlt">#FFFDF7</Color>
-    <Color x:Key="Border">#EFE9DC</Color>
-    <Color x:Key="BorderSoft">#FFF3C9</Color>
+    <Color x:Key="SurfaceAlt">#FAF9F6</Color>
+    <Color x:Key="Border">#E5E7EB</Color>
+    <Color x:Key="BorderSoft">#E5E7EB</Color>
+    <Color x:Key="BorderStrong">#D1D5DB</Color>
 
-    <!-- Aksen utama: kuning pastel -->
-    <Color x:Key="Primary">#F3D152</Color>
-    <Color x:Key="PrimaryBright">#FED766</Color>
-    <Color x:Key="PrimarySoft">#FEF08A</Color>
-    <Color x:Key="PrimaryDark">#8A5A00</Color>
-    <Color x:Key="OnPrimary">#594100</Color>
+    <!-- Aksen utama: kuning solid -->
+    <Color x:Key="Primary">#F5C443</Color>
+    <Color x:Key="PrimaryBright">#F5C443</Color>
+    <Color x:Key="PrimarySoft">#FEF3C7</Color>
+    <Color x:Key="PrimaryDark">#92400E</Color>
+    <Color x:Key="OnPrimary">#1E1E1E</Color>
 
-    <!-- Aksen pendukung (untuk chart / highlight) -->
-    <Color x:Key="Yellow">#FED766</Color>
-    <Color x:Key="YellowDark">#E8C33F</Color>
-    <Color x:Key="Peach">#FBA87E</Color>
+    <!-- Aksen pendukung -->
+    <Color x:Key="Yellow">#F5C443</Color>
+    <Color x:Key="YellowDark">#E0AD2E</Color>
+    <Color x:Key="Peach">#F8E8D0</Color>
     <Color x:Key="Coral">#F88D6A</Color>
-    <Color x:Key="Mint">#B4E0A5</Color>
-    <Color x:Key="MintDark">#A3DB99</Color>
+    <Color x:Key="Mint">#D9F0E1</Color>
+    <Color x:Key="MintDark">#B7E3C8</Color>
 
     <!-- Netral gelap & teks -->
-    <Color x:Key="Navy">#2B2319</Color>
-    <Color x:Key="NavySoft">#F1EADB</Color>
-    <Color x:Key="TextPrimary">#2B2319</Color>
-    <Color x:Key="TextSecondary">#8C8275</Color>
+    <Color x:Key="Navy">#1E1E1E</Color>
+    <Color x:Key="NavySoft">#F4F4F2</Color>
+    <Color x:Key="TextPrimary">#1E1E1E</Color>
+    <Color x:Key="TextSecondary">#6B7280</Color>
+    <Color x:Key="TextMuted">#9CA3AF</Color>
+    <Color x:Key="TextBody">#374151</Color>
     <Color x:Key="TextOnNavy">#F3ECDD</Color>
 
-    <!-- Bayangan floating: kuning pastel super muda, nyaris putih -->
-    <Color x:Key="ShadowColor">#FFF7DB</Color>
+    <!-- Bayangan netral abu-abu (#12000000 -> hitam alpha tipis) -->
+    <Color x:Key="ShadowColor">#000000</Color>
 
     <!-- Status -->
-    <Color x:Key="Success">#3F9160</Color>
-    <Color x:Key="SuccessBg">#E9F6E6</Color>
-    <Color x:Key="Warning">#B07C00</Color>
-    <Color x:Key="WarningBg">#FFF3C9</Color>
-    <Color x:Key="Danger">#C6402F</Color>
-    <Color x:Key="DangerBg">#FDECEA</Color>
-    <Color x:Key="InfoBg">#FFF7D6</Color>
+    <Color x:Key="Success">#2F7D52</Color>
+    <Color x:Key="SuccessBg">#EEF8F1</Color>
+    <Color x:Key="Warning">#B45309</Color>
+    <Color x:Key="WarningBg">#FEF9E7</Color>
+    <Color x:Key="Danger">#C82333</Color>
+    <Color x:Key="DangerBg">#FEF2F2</Color>
+    <Color x:Key="InfoBg">#F7F6F2</Color>
+
+    <!-- Avatar inisial -->
+    <Color x:Key="AvatarBackground">#FDE68A</Color>
+    <Color x:Key="AvatarText">#92400E</Color>
+
+    <!-- Tombol keluar -->
+    <Color x:Key="LogoutBackground">#C82333</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>
@@ -56,4 +66,30 @@
     <SolidColorBrush x:Key="YellowBrush" Color="{StaticResource Yellow}" />
     <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource Background}" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource Surface}" />
+
+    <!-- Gradasi pastel untuk kartu KPI -->
+    <LinearGradientBrush x:Key="KpiPrimaryGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FDF6EC" Offset="0.0" />
+        <GradientStop Color="#F8E8D0" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="KpiSuccessGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#EEF8F1" Offset="0.0" />
+        <GradientStop Color="#D9F0E1" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="KpiWarningGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FEF9E7" Offset="0.0" />
+        <GradientStop Color="#FCEFBE" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="KpiInfoGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#F7F6F2" Offset="0.0" />
+        <GradientStop Color="#ECEAE2" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="KpiDangerGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FEF2F2" Offset="0.0" />
+        <GradientStop Color="#FDE2E2" Offset="1.0" />
+    </LinearGradientBrush>
 </ResourceDictionary>

@@ -18,11 +18,11 @@
             Style="{StaticResource Card}"
             BackgroundColor="{StaticResource PrimaryBright}"
             StrokeThickness="0"
-            CornerRadius="24"
+            CornerRadius="16"
             Padding="40"
-            ShadowRadius="16"
-            ShadowOffset="8"
-            ShadowOpacity="0.45">
+            ShadowRadius="8"
+            ShadowOffset="2"
+            ShadowOpacity="0.15">
             <VerticalStackLayout Spacing="16" VerticalOptions="Center">
                 <Label Text="Jejak Sales" TextColor="{StaticResource TextPrimary}" FontSize="32" FontFamily="OpenSansSemibold" />
                 <Label Text="Sistem Absensi &amp; Penggajian Sales" TextColor="{StaticResource OnPrimary}" FontSize="16" />

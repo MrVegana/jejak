@@ -23,31 +23,37 @@
     <Grid>
 
         <ScrollView>
-            <VerticalStackLayout Padding="28,20" Spacing="0">
+            <VerticalStackLayout Padding="8,6" Spacing="14">
 
-                <Label Text="Data master" Style="{StaticResource PageTitle}" Margin="0,0,0,4" />
-                <Label Text="Kelola data sales dan toko mitra yang menjadi rujukan sistem absensi." Style="{StaticResource PageSubtitle}" Margin="0,0,0,16" />
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Data master" Style="{StaticResource PageTitle}" />
+                    <Label Text="Kelola data sales dan toko mitra yang menjadi rujukan sistem absensi." Style="{StaticResource PageSubtitle}" />
+                </VerticalStackLayout>
+
                 <Label Text="{Binding PesanError}"
                        IsVisible="{Binding AdaError}"
                        TextColor="{StaticResource Danger}"
-                       FontSize="12"
-                       Margin="0,0,0,8" />
+                       FontSize="12" />
 
                 <!-- Segmented tab Sales / Toko -->
-                <controls:FloatingCard Style="{StaticResource Card}" Padding="4">
+                <Border BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource Border}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="4">
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
 
                         <!-- Tab Sales -->
                         <Border Grid.Column="0"
                                 BackgroundColor="Transparent"
                                 StrokeThickness="0"
-                                StrokeShape="RoundRectangle 10"
+                                StrokeShape="RoundRectangle 8"
                                 Padding="0,10">
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border"
                                              Binding="{Binding IsSalesSelected}"
                                              Value="True">
-                                    <Setter Property="BackgroundColor" Value="#FFDC73" />
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>
@@ -77,13 +83,13 @@
                         <Border Grid.Column="1"
                                 BackgroundColor="Transparent"
                                 StrokeThickness="0"
-                                StrokeShape="RoundRectangle 10"
+                                StrokeShape="RoundRectangle 8"
                                 Padding="0,10">
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border"
                                              Binding="{Binding IsSalesSelected}"
                                              Value="False">
-                                    <Setter Property="BackgroundColor" Value="#FFDC73" />
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>
@@ -110,33 +116,35 @@
                         </Border>
 
                     </Grid>
-                </controls:FloatingCard>
+                </Border>
 
                 <!-- Tabel sales -->
-                <controls:FloatingCard Style="{StaticResource Card}" Margin="0,10,0,0" IsVisible="{Binding IsTabSales}">
+                <controls:FloatingCard Style="{StaticResource Card}" IsVisible="{Binding IsTabSales}">
                     <VerticalStackLayout Spacing="0">
                         <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-                            <Label Grid.Column="0" Text="Daftar sales" Style="{StaticResource SectionTitle}" />
+                            <Label Grid.Column="0" Text="Daftar sales" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
                             <Button Grid.Column="1" Text="+ Tambah sales" Style="{StaticResource PrimaryButton}" Command="{Binding TambahSalesCommand}" HeightRequest="36" />
                         </Grid>
 
-                        <Grid ColumnDefinitions="40,1.2*,1*,1.2*,Auto" ColumnSpacing="8" BackgroundColor="{StaticResource SurfaceAlt}" Padding="8,6">
-                            <Label Grid.Column="1" Text="Nama" Style="{StaticResource TableHeader}" />
-                            <Label Grid.Column="2" Text="NIP" Style="{StaticResource TableHeader}" />
-                            <Label Grid.Column="3" Text="Wilayah" Style="{StaticResource TableHeader}" />
-                            <Label Grid.Column="4" Text="Aksi" Style="{StaticResource TableHeader}" />
-                        </Grid>
+                        <Border BackgroundColor="{StaticResource SurfaceAlt}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="0">
+                            <Grid ColumnDefinitions="44,1.3*,1*,1.2*,150" ColumnSpacing="8" Padding="8,0">
+                                <Label Grid.Column="1" Text="Nama" Style="{StaticResource TableHeader}" />
+                                <Label Grid.Column="2" Text="NIP" Style="{StaticResource TableHeader}" />
+                                <Label Grid.Column="3" Text="Wilayah" Style="{StaticResource TableHeader}" />
+                                <Label Grid.Column="4" Text="Aksi" Style="{StaticResource TableHeader}" />
+                            </Grid>
+                        </Border>
 
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding DaftarSales}" Spacing="0">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:SalesMasterItem">
-                                    <Grid ColumnDefinitions="40,1.2*,1*,1.2*,Auto" ColumnSpacing="8" Padding="8,10">
-                                        <Border Grid.Column="0" BackgroundColor="{StaticResource InfoBg}" StrokeThickness="0" StrokeShape="RoundRectangle 18" WidthRequest="34" HeightRequest="34">
-                                            <Label Text="{Binding Inisial}" TextColor="{StaticResource PrimaryDark}" FontFamily="OpenSansSemibold" FontSize="11" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Grid ColumnDefinitions="44,1.3*,1*,1.2*,150" ColumnSpacing="8" Padding="8,8">
+                                        <Border Grid.Column="0" Style="{StaticResource AvatarCircle}">
+                                            <Label Text="{Binding Inisial}" TextColor="{StaticResource AvatarText}" FontFamily="OpenSansSemibold" FontSize="11" HorizontalOptions="Center" VerticalOptions="Center" />
                                         </Border>
-                                        <Label Grid.Column="1" Text="{Binding Nama}" Style="{StaticResource TableCell}" FontFamily="OpenSansSemibold" />
-                                        <Label Grid.Column="2" Text="{Binding Nip}" Style="{StaticResource TableCell}" />
-                                        <Label Grid.Column="3" Text="{Binding Wilayah}" Style="{StaticResource TableCell}" />
+                                        <Label Grid.Column="1" Text="{Binding Nama}" FontFamily="OpenSansSemibold" FontSize="13" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                        <Label Grid.Column="2" Text="{Binding Nip}" FontSize="13" TextColor="{StaticResource TextBody}" VerticalOptions="Center" />
+                                        <Label Grid.Column="3" Text="{Binding Wilayah}" FontSize="13" TextColor="{StaticResource TextBody}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
                                         <HorizontalStackLayout Grid.Column="4" Spacing="6" VerticalOptions="Center">
                                             <Button Text="Ubah"
                                                     Style="{StaticResource SecondaryButton}"
@@ -157,33 +165,38 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
+
+                        <BoxView HeightRequest="1" BackgroundColor="#F3F4F6" Margin="0,8,0,0" />
+                        <controls:PaginationBar Sumber="{Binding PaginasiSales}" Margin="0,6,0,0" />
                     </VerticalStackLayout>
                 </controls:FloatingCard>
 
                 <!-- Tabel toko -->
-                <controls:FloatingCard Style="{StaticResource Card}" Margin="0,10,0,0" IsVisible="{Binding IsTabToko}">
+                <controls:FloatingCard Style="{StaticResource Card}" IsVisible="{Binding IsTabToko}">
                     <VerticalStackLayout Spacing="0">
                         <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-                            <Label Grid.Column="0" Text="Daftar toko mitra" Style="{StaticResource SectionTitle}" />
+                            <Label Grid.Column="0" Text="Daftar toko mitra" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
                             <Button Grid.Column="1" Text="+ Tambah toko" Style="{StaticResource PrimaryButton}" Command="{Binding TambahTokoCommand}" HeightRequest="36" />
                         </Grid>
 
-                        <Grid ColumnDefinitions="1*,1.2*,1.6*,80,Auto" ColumnSpacing="8" BackgroundColor="{StaticResource SurfaceAlt}" Padding="8,6">
-                            <Label Grid.Column="0" Text="Kode" Style="{StaticResource TableHeader}" />
-                            <Label Grid.Column="1" Text="Nama toko" Style="{StaticResource TableHeader}" />
-                            <Label Grid.Column="2" Text="Alamat" Style="{StaticResource TableHeader}" />
-                            <Label Grid.Column="3" Text="Radius" Style="{StaticResource TableHeader}" />
-                            <Label Grid.Column="4" Text="Aksi" Style="{StaticResource TableHeader}" />
-                        </Grid>
+                        <Border BackgroundColor="{StaticResource SurfaceAlt}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="0">
+                            <Grid ColumnDefinitions="1*,1.2*,1.6*,80,150" ColumnSpacing="8" Padding="8,0">
+                                <Label Grid.Column="0" Text="Kode" Style="{StaticResource TableHeader}" />
+                                <Label Grid.Column="1" Text="Nama toko" Style="{StaticResource TableHeader}" />
+                                <Label Grid.Column="2" Text="Alamat" Style="{StaticResource TableHeader}" />
+                                <Label Grid.Column="3" Text="Radius" Style="{StaticResource TableHeader}" />
+                                <Label Grid.Column="4" Text="Aksi" Style="{StaticResource TableHeader}" />
+                            </Grid>
+                        </Border>
 
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding DaftarToko}" Spacing="0">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="models:Toko">
-                                    <Grid ColumnDefinitions="1*,1.2*,1.6*,80,Auto" ColumnSpacing="8" Padding="8,10">
-                                        <Label Grid.Column="0" Text="{Binding KodeToko}" Style="{StaticResource TableCell}" FontFamily="OpenSansSemibold" />
-                                        <Label Grid.Column="1" Text="{Binding NamaToko}" Style="{StaticResource TableCell}" />
-                                        <Label Grid.Column="2" Text="{Binding Alamat}" Style="{StaticResource TableCell}" />
-                                        <Label Grid.Column="3" Text="{Binding RadiusMeter, StringFormat='{0:F0} m'}" Style="{StaticResource TableCell}" />
+                                    <Grid ColumnDefinitions="1*,1.2*,1.6*,80,150" ColumnSpacing="8" Padding="8,8">
+                                        <Label Grid.Column="0" Text="{Binding KodeToko}" FontFamily="OpenSansSemibold" FontSize="13" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding NamaToko}" FontSize="13" TextColor="{StaticResource TextBody}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                        <Label Grid.Column="2" Text="{Binding Alamat}" FontSize="13" TextColor="{StaticResource TextBody}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                        <Label Grid.Column="3" Text="{Binding RadiusMeter, StringFormat='{0:F0} m'}" FontSize="13" TextColor="{StaticResource TextBody}" VerticalOptions="Center" />
                                         <HorizontalStackLayout Grid.Column="4" Spacing="6" VerticalOptions="Center">
                                             <Button Text="Ubah"
                                                     Style="{StaticResource SecondaryButton}"
@@ -204,6 +217,9 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
+
+                        <BoxView HeightRequest="1" BackgroundColor="#F3F4F6" Margin="0,8,0,0" />
+                        <controls:PaginationBar Sumber="{Binding PaginasiToko}" Margin="0,6,0,0" />
                     </VerticalStackLayout>
                 </controls:FloatingCard>
 
@@ -287,7 +303,7 @@
                         <Border IsVisible="{Binding AdaErrorSales}"
                                 BackgroundColor="{StaticResource DangerBg}"
                                 StrokeThickness="0"
-                                StrokeShape="RoundRectangle 10"
+                                StrokeShape="RoundRectangle 8"
                                 Padding="12,9">
                             <Label Text="{Binding PesanErrorSales}"
                                    TextColor="{StaticResource Danger}"
@@ -408,7 +424,7 @@
                         <Border IsVisible="{Binding AdaErrorToko}"
                                 BackgroundColor="{StaticResource DangerBg}"
                                 StrokeThickness="0"
-                                StrokeShape="RoundRectangle 10"
+                                StrokeShape="RoundRectangle 8"
                                 Padding="12,9">
                             <Label Text="{Binding PesanErrorToko}"
                                    TextColor="{StaticResource Danger}"

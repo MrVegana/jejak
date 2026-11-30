@@ -12,9 +12,9 @@ public class StatusPermohonanToBackgroundConverter : IValueConverter
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         (value as string) switch
         {
-            "Approved" or "Disetujui" or "Hadir" or "Tersimpan" or "Valid" => Color.FromArgb("#E9F6E6"),
-            "Rejected" or "Ditolak" or "Tidak hadir" or "Gagal validasi" or "Invalid" => Color.FromArgb("#FDECEA"),
-            _ => Color.FromArgb("#FFF3C9")
+            "Approved" or "Disetujui" or "Hadir" or "Tersimpan" or "Valid" => Color.FromArgb("#EEF8F1"),
+            "Rejected" or "Ditolak" or "Tidak hadir" or "Gagal validasi" or "Invalid" => Color.FromArgb("#FEF2F2"),
+            _ => Color.FromArgb("#FEF9E7")
         };
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

@@ -12,12 +12,19 @@ public partial class MasterDataViewModel : ObservableObject
 {
     private readonly ApiService _api;
     private readonly MapsLinkResolver _maps = new();
+    private readonly List<SalesMasterItem> _semuaSales = new();
+    private readonly List<Toko> _semuaToko = new();
     private CancellationTokenSource? _mapsCts;
 
     public MasterDataViewModel(ApiService api)
     {
         _api = api;
+        PaginasiSales.Berubah += (_, _) => TampilkanSalesHalaman();
+        PaginasiToko.Berubah += (_, _) => TampilkanTokoHalaman();
     }
+
+    public Paginasi PaginasiSales { get; } = new(7);
+    public Paginasi PaginasiToko { get; } = new(7);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsTokoSelected))]
@@ -199,16 +206,16 @@ public partial class MasterDataViewModel : ObservableObject
         PesanError = string.Join(" ", pesan.Distinct());
         AdaError = PesanError.Length > 0;
 
-        DaftarSales.Clear();
+        _semuaSales.Clear();
         foreach (var sales in hasilSales.Data ?? new List<SalesAdminDto>())
         {
-            DaftarSales.Add(SalesMasterItem.DariApi(sales));
+            _semuaSales.Add(SalesMasterItem.DariApi(sales));
         }
 
-        DaftarToko.Clear();
+        _semuaToko.Clear();
         foreach (var toko in hasilToko.Data ?? new List<TokoDto>())
         {
-            DaftarToko.Add(new Toko
+            _semuaToko.Add(new Toko
             {
                 Id = toko.IdToko,
                 KodeToko = string.IsNullOrWhiteSpace(toko.KodeToko)
@@ -224,8 +231,11 @@ public partial class MasterDataViewModel : ObservableObject
             });
         }
 
-        JumlahSales = DaftarSales.Count.ToString();
-        JumlahToko = DaftarToko.Count.ToString();
+        PaginasiSales.Atur(_semuaSales.Count, 1);
+        PaginasiToko.Atur(_semuaToko.Count, 1);
+
+        JumlahSales = _semuaSales.Count.ToString();
+        JumlahToko = _semuaToko.Count.ToString();
     }
 
     [RelayCommand]
@@ -233,6 +243,24 @@ public partial class MasterDataViewModel : ObservableObject
 
     [RelayCommand]
     private void TampilkanToko() => IsSalesSelected = false;
+
+    private void TampilkanSalesHalaman()
+    {
+        DaftarSales.Clear();
+        foreach (var item in PaginasiSales.Potong(_semuaSales))
+        {
+            DaftarSales.Add(item);
+        }
+    }
+
+    private void TampilkanTokoHalaman()
+    {
+        DaftarToko.Clear();
+        foreach (var item in PaginasiToko.Potong(_semuaToko))
+        {
+            DaftarToko.Add(item);
+        }
+    }
 
     [RelayCommand]
     private void TambahSales()
@@ -547,7 +575,7 @@ public partial class MasterDataViewModel : ObservableObject
             return false;
         }
 
-        if (DaftarSales.Any(s => s.Id != _editingSalesId
+        if (_semuaSales.Any(s => s.Id != _editingSalesId
                 && string.Equals(
                     s.Nip.Trim(), FormSalesNip.Trim(), StringComparison.OrdinalIgnoreCase)))
         {
@@ -582,7 +610,7 @@ public partial class MasterDataViewModel : ObservableObject
         }
 
         if (!string.IsNullOrWhiteSpace(FormTokoKode)
-            && DaftarToko.Any(t => t.Id != _editingTokoId
+            && _semuaToko.Any(t => t.Id != _editingTokoId
                 && string.Equals(
                     t.KodeToko.Trim(), FormTokoKode.Trim(), StringComparison.OrdinalIgnoreCase)))
         {

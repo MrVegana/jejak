@@ -20,16 +20,16 @@ public class FloatingCard : ContentView
         BindableProperty.Create(nameof(StrokeThickness), typeof(double), typeof(FloatingCard), 0d);
 
     public static readonly BindableProperty ShadowColorProperty =
-        BindableProperty.Create(nameof(ShadowColor), typeof(Color), typeof(FloatingCard), Color.FromArgb("#FFF7DB"));
+        BindableProperty.Create(nameof(ShadowColor), typeof(Color), typeof(FloatingCard), Colors.Black);
 
     public static readonly BindableProperty ShadowOpacityProperty =
-        BindableProperty.Create(nameof(ShadowOpacity), typeof(double), typeof(FloatingCard), 0.5d);
+        BindableProperty.Create(nameof(ShadowOpacity), typeof(double), typeof(FloatingCard), 0.15d);
 
     public static readonly BindableProperty ShadowRadiusProperty =
-        BindableProperty.Create(nameof(ShadowRadius), typeof(double), typeof(FloatingCard), 12d);
+        BindableProperty.Create(nameof(ShadowRadius), typeof(double), typeof(FloatingCard), 8d);
 
     public static readonly BindableProperty ShadowOffsetProperty =
-        BindableProperty.Create(nameof(ShadowOffset), typeof(double), typeof(FloatingCard), 5d);
+        BindableProperty.Create(nameof(ShadowOffset), typeof(double), typeof(FloatingCard), 2d);
 
     private SoftShadowView? _shadow;
     private Border? _card;

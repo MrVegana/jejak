@@ -9,10 +9,10 @@
     Title="Dashboard HR">
 
     <ScrollView>
-        <VerticalStackLayout Padding="28,20" Spacing="0">
+        <VerticalStackLayout Padding="8,6" Spacing="14">
 
             <!-- Judul -->
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,0,0,16">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <VerticalStackLayout Grid.Column="0" Spacing="4">
                     <Label Text="Dashboard ringkasan HR" Style="{StaticResource PageTitle}" />
                     <Label Text="{Binding UpdatePada, StringFormat='Ringkasan operasional tim sales. Data diperbarui {0}.'}" Style="{StaticResource PageSubtitle}" />
@@ -27,53 +27,46 @@
             <Label Text="{Binding PesanError}"
                    IsVisible="{Binding AdaError}"
                    TextColor="{StaticResource Danger}"
-                   FontSize="12"
-                   Margin="0,0,0,10" />
+                   FontSize="12" />
 
             <!-- Statistik utama -->
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" Margin="0,0,0,12">
-                <controls:FloatingCard Grid.Column="0" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Total sales active" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                            <Label Text="{Binding TotalSalesActive}" FontSize="32" FontFamily="OpenSansSemibold" TextColor="{StaticResource PrimaryDark}" />
-                            <Label Text="Tim sales terdaftar" FontSize="11" TextColor="{StaticResource TextSecondary}" />
-                        </VerticalStackLayout>
-                        <Border Grid.Column="1" Style="{StaticResource StatIconBubble}" BackgroundColor="{StaticResource InfoBg}">
-                            <Label Text="&#xf233;" Style="{StaticResource StatIcon}" TextColor="{StaticResource PrimaryDark}" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="14">
+                <Border Grid.Column="0" Style="{StaticResource KpiCard}" Background="{StaticResource KpiPrimaryGradient}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                        <Label Grid.Row="0" Grid.Column="0" Text="Total sales active" Style="{StaticResource KpiLabel}" />
+                        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource KpiIconBox}" BackgroundColor="#FFFFFFB3">
+                            <Label Text="&#xf233;" FontFamily="MaterialIcons" FontSize="15" TextColor="{StaticResource PrimaryDark}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
+                        <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding TotalSalesActive}" Style="{StaticResource KpiValue}" Margin="0,6,0,0" />
+                        <Label Grid.Row="2" Grid.ColumnSpan="2" Text="Tim sales terdaftar" Style="{StaticResource KpiHint}" />
                     </Grid>
-                </controls:FloatingCard>
+                </Border>
 
-                <controls:FloatingCard Grid.Column="1" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Karyawan hadir hari ini" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                            <Label Text="{Binding KaryawanHadir}" FontSize="32" FontFamily="OpenSansSemibold" TextColor="{StaticResource Success}" />
-                            <Label Text="{Binding PersenHadir}" FontSize="11" TextColor="{StaticResource TextSecondary}" />
-                        </VerticalStackLayout>
-                        <Border Grid.Column="1" Style="{StaticResource StatIconBubble}" BackgroundColor="{StaticResource SuccessBg}">
-                            <Label Text="&#xe86c;" Style="{StaticResource StatIcon}" TextColor="{StaticResource Success}" />
+                <Border Grid.Column="1" Style="{StaticResource KpiCard}" Background="{StaticResource KpiSuccessGradient}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                        <Label Grid.Row="0" Grid.Column="0" Text="Karyawan hadir hari ini" Style="{StaticResource KpiLabel}" />
+                        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource KpiIconBox}" BackgroundColor="#FFFFFFB3">
+                            <Label Text="&#xe86c;" FontFamily="MaterialIcons" FontSize="15" TextColor="{StaticResource Success}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
+                        <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding KaryawanHadir}" Style="{StaticResource KpiValue}" Margin="0,6,0,0" />
+                        <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding PersenHadir}" Style="{StaticResource KpiHint}" />
                     </Grid>
-                </controls:FloatingCard>
+                </Border>
 
-                <controls:FloatingCard Grid.Column="2" Style="{StaticResource StatCard}">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <VerticalStackLayout Grid.Column="0" Spacing="3">
-                            <Label Text="Pengajuan pending" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                            <Label Text="{Binding PengajuanPending}" FontSize="32" FontFamily="OpenSansSemibold" TextColor="{StaticResource Warning}" />
-                            <Label Text="Menunggu keputusan HR" FontSize="11" TextColor="{StaticResource TextSecondary}" />
-                        </VerticalStackLayout>
-                        <Border Grid.Column="1" Style="{StaticResource StatIconBubble}" BackgroundColor="{StaticResource WarningBg}">
-                            <Label Text="&#xf1bb;" Style="{StaticResource StatIcon}" TextColor="{StaticResource Warning}" />
+                <Border Grid.Column="2" Style="{StaticResource KpiCard}" Background="{StaticResource KpiWarningGradient}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                        <Label Grid.Row="0" Grid.Column="0" Text="Pengajuan pending" Style="{StaticResource KpiLabel}" />
+                        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource KpiIconBox}" BackgroundColor="#FFFFFFB3">
+                            <Label Text="&#xf1bb;" FontFamily="MaterialIcons" FontSize="15" TextColor="{StaticResource Warning}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
+                        <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding PengajuanPending}" Style="{StaticResource KpiValue}" Margin="0,6,0,0" />
+                        <Label Grid.Row="2" Grid.ColumnSpan="2" Text="Menunggu keputusan HR" Style="{StaticResource KpiHint}" />
                     </Grid>
-                </controls:FloatingCard>
+                </Border>
             </Grid>
 
             <!-- Pengajuan terbaru -->
-            <controls:FloatingCard Style="{StaticResource Card}" Margin="0,0,0,10">
+            <controls:FloatingCard Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="12">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="2">
@@ -81,7 +74,7 @@
                             <Label Text="Permohonan terbaru dari tim sales dan HR." Style="{StaticResource PageSubtitle}" FontSize="12" />
                         </VerticalStackLayout>
                         <Button Grid.Column="1"
-                                Text="Kelola perizinan >"
+                                Text="Kelola perizinan"
                                 Style="{StaticResource PrimaryButton}"
                                 Command="{Binding BukaPerizinanCommand}"
                                 VerticalOptions="Center" />
@@ -98,15 +91,9 @@
                                 <Grid ColumnDefinitions="Auto,*,Auto"
                                       ColumnSpacing="12"
                                       Padding="0,10">
-                                    <Border Grid.Column="0"
-                                            BackgroundColor="{StaticResource InfoBg}"
-                                            StrokeThickness="0"
-                                            StrokeShape="RoundRectangle 18"
-                                            WidthRequest="36"
-                                            HeightRequest="36"
-                                            VerticalOptions="Center">
+                                    <Border Grid.Column="0" Style="{StaticResource AvatarCircle}">
                                         <Label Text="{Binding Inisial}"
-                                               TextColor="{StaticResource PrimaryDark}"
+                                               TextColor="{StaticResource AvatarText}"
                                                FontFamily="OpenSansSemibold"
                                                FontSize="12"
                                                HorizontalOptions="Center"
@@ -125,10 +112,14 @@
                                             StrokeShape="RoundRectangle 8"
                                             Padding="10,4"
                                             VerticalOptions="Center">
-                                        <Label Text="{Binding StatusText}"
-                                               TextColor="{Binding StatusText, Converter={StaticResource StatusPermohonanToColorConverter}}"
-                                               FontFamily="OpenSansSemibold"
-                                               FontSize="12" />
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Border Style="{StaticResource StatusDot}"
+                                                    BackgroundColor="{Binding StatusText, Converter={StaticResource StatusPermohonanToColorConverter}}" />
+                                            <Label Text="{Binding StatusText}"
+                                                   TextColor="{Binding StatusText, Converter={StaticResource StatusPermohonanToColorConverter}}"
+                                                   FontFamily="OpenSansSemibold"
+                                                   FontSize="12" />
+                                        </HorizontalStackLayout>
                                     </Border>
                                 </Grid>
                             </DataTemplate>
