@@ -3,60 +3,59 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- Palet "Jejak Sales" versi DESKTOP HR.
-         Kanvas warm off-white, kartu putih bersih, aksen kuning solid,
-         dan bayangan abu-abu netral yang sangat halus. -->
+    <!-- Palet "Jejak Sales" versi DESKTOP HR: kanvas krem hangat,
+         aksen kuning pastel, semua warna solid (tanpa gradient). -->
 
     <!-- Kanvas & permukaan -->
-    <Color x:Key="Background">#F6F5F0</Color>
+    <Color x:Key="Background">#F9F6EE</Color>
     <Color x:Key="Surface">#FFFFFF</Color>
-    <Color x:Key="SurfaceAlt">#FAF9F6</Color>
-    <Color x:Key="Border">#E5E7EB</Color>
-    <Color x:Key="BorderSoft">#E5E7EB</Color>
+    <Color x:Key="SurfaceAlt">#F5F1E6</Color>
+    <Color x:Key="Border">#E6DFCE</Color>
+    <Color x:Key="BorderSoft">#EFE8D5</Color>
     <Color x:Key="BorderStrong">#D1D5DB</Color>
 
-    <!-- Aksen utama: kuning solid -->
-    <Color x:Key="Primary">#F5C443</Color>
-    <Color x:Key="PrimaryBright">#F5C443</Color>
+    <!-- Aksen utama: kuning pastel -->
+    <Color x:Key="Primary">#F3D152</Color>
+    <Color x:Key="PrimaryBright">#FED766</Color>
     <Color x:Key="PrimarySoft">#FEF3C7</Color>
-    <Color x:Key="PrimaryDark">#92400E</Color>
-    <Color x:Key="OnPrimary">#1E1E1E</Color>
+    <Color x:Key="PrimaryDark">#8A5A00</Color>
+    <Color x:Key="OnPrimary">#3D2C00</Color>
 
     <!-- Aksen pendukung -->
-    <Color x:Key="Yellow">#F5C443</Color>
-    <Color x:Key="YellowDark">#E0AD2E</Color>
-    <Color x:Key="Peach">#F8E8D0</Color>
+    <Color x:Key="Yellow">#FED766</Color>
+    <Color x:Key="YellowDark">#E8C33F</Color>
+    <Color x:Key="Peach">#FBA87E</Color>
     <Color x:Key="Coral">#F88D6A</Color>
-    <Color x:Key="Mint">#D9F0E1</Color>
-    <Color x:Key="MintDark">#B7E3C8</Color>
+    <Color x:Key="Mint">#B4E0A5</Color>
+    <Color x:Key="MintDark">#A3DB99</Color>
 
     <!-- Netral gelap & teks -->
-    <Color x:Key="Navy">#1E1E1E</Color>
-    <Color x:Key="NavySoft">#F4F4F2</Color>
-    <Color x:Key="TextPrimary">#1E1E1E</Color>
-    <Color x:Key="TextSecondary">#6B7280</Color>
+    <Color x:Key="Navy">#2B2319</Color>
+    <Color x:Key="NavySoft">#EFEADF</Color>
+    <Color x:Key="TextPrimary">#2B2319</Color>
+    <Color x:Key="TextSecondary">#7A7063</Color>
     <Color x:Key="TextMuted">#9CA3AF</Color>
     <Color x:Key="TextBody">#374151</Color>
     <Color x:Key="TextOnNavy">#F3ECDD</Color>
 
-    <!-- Bayangan netral abu-abu (#12000000 -> hitam alpha tipis) -->
-    <Color x:Key="ShadowColor">#000000</Color>
+    <!-- Bayangan natural hangat (mencegah warna kuning meluber keluar kartu/tombol) -->
+    <Color x:Key="ShadowColor">#2B2319</Color>
 
     <!-- Status -->
-    <Color x:Key="Success">#2F7D52</Color>
-    <Color x:Key="SuccessBg">#EEF8F1</Color>
-    <Color x:Key="Warning">#B45309</Color>
-    <Color x:Key="WarningBg">#FEF9E7</Color>
-    <Color x:Key="Danger">#C82333</Color>
-    <Color x:Key="DangerBg">#FEF2F2</Color>
-    <Color x:Key="InfoBg">#F7F6F2</Color>
+    <Color x:Key="Success">#2E7D4F</Color>
+    <Color x:Key="SuccessBg">#E6F5EC</Color>
+    <Color x:Key="Warning">#A66E00</Color>
+    <Color x:Key="WarningBg">#FFF3C9</Color>
+    <Color x:Key="Danger">#C6402F</Color>
+    <Color x:Key="DangerBg">#FDECEA</Color>
+    <Color x:Key="InfoBg">#FFF6D6</Color>
 
     <!-- Avatar inisial -->
     <Color x:Key="AvatarBackground">#FDE68A</Color>
     <Color x:Key="AvatarText">#92400E</Color>
 
     <!-- Tombol keluar -->
-    <Color x:Key="LogoutBackground">#C82333</Color>
+    <Color x:Key="LogoutBackground">#C6402F</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>
