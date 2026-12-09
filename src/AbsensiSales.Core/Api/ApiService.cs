@@ -264,6 +264,18 @@ public sealed class ApiService : IDisposable
         return KirimAsync<UploadFotoData>(HttpMethod.Post, "upload.php", permintaan, butuhToken: true, ct);
     }
 
+    /// <summary>
+    /// Unggah lampiran surat izin/cuti (PDF/JPG/PNG, Base64). Server menyimpan
+    /// berkas di folder uploads dan mengembalikan path relatifnya. Path itulah
+    /// yang dikirim ke permohonan.php sebagai "lampiran"; database hanya
+    /// menyimpan path, bukan isi berkas.
+    /// </summary>
+    public Task<ApiResult<UploadLampiranData>> UploadLampiranAsync(byte[] berkas, CancellationToken ct = default)
+    {
+        var permintaan = new { data = Convert.ToBase64String(berkas) };
+        return KirimAsync<UploadLampiranData>(HttpMethod.Post, "upload_lampiran.php", permintaan, butuhToken: true, ct);
+    }
+
     public Task<ApiResult<CheckInData>> CheckInAsync(CheckInRequest permintaan, CancellationToken ct = default)
         => KirimAsync<CheckInData>(HttpMethod.Post, "absen.php", permintaan, butuhToken: true, ct);
 
@@ -303,6 +315,29 @@ public sealed class ApiService : IDisposable
             ? ApiResult<KunjunganDto>.Gagal("Kunjungan tidak ditemukan.", "KUNJUNGAN_NOT_FOUND", 404)
             : ApiResult<KunjunganDto>.Berhasil(item, hasil.Pesan, hasil.StatusCode);
     }
+
+    /* ============================================================
+     * PRESENSI (jam clock in / clock out)
+     * ============================================================ */
+
+    /// <summary>
+    /// GET presensi.php — jam clock in/out dan status aktifnya.
+    /// Dipakai aplikasi mobile untuk menentukan jam buka clock in,
+    /// dan aplikasi HR untuk menampilkan pengaturan saat ini.
+    /// </summary>
+    public Task<ApiResult<PengaturanPresensiDto>> GetPengaturanPresensiAsync(CancellationToken ct = default)
+        => KirimAsync<PengaturanPresensiDto>(HttpMethod.Get, "presensi.php", null, butuhToken: true, ct);
+
+    /// <summary>POST presensi.php — simpan jam clock in/out (khusus HR).</summary>
+    public Task<ApiResult<PengaturanPresensiDto>> SimpanPengaturanPresensiAsync(
+        PengaturanPresensiRequest permintaan,
+        CancellationToken ct = default)
+        => KirimAsync<PengaturanPresensiDto>(
+            HttpMethod.Post,
+            "presensi.php",
+            permintaan,
+            butuhToken: true,
+            ct);
 
     /* ============================================================
      * PERMOHONAN (IZIN / CUTI)
@@ -393,6 +428,38 @@ public sealed class ApiService : IDisposable
             HttpMethod.Post,
             "penggajian.php",
             new { action = "process", periode },
+            butuhToken: true,
+            ct);
+
+    /// <summary>Daftar komponen/kolom gaji yang bisa ditambah atau dikurangi HR.</summary>
+    public Task<ApiResult<List<KomponenGajiDto>>> GetKomponenGajiAsync(
+        CancellationToken ct = default)
+        => KirimAsync<List<KomponenGajiDto>>(
+            HttpMethod.Get,
+            "komponen_gaji.php",
+            null,
+            butuhToken: true,
+            ct);
+
+    /// <summary>Tambah/ubah/hapus/aktifkan komponen gaji.</summary>
+    public Task<ApiResult<List<KomponenGajiDto>>> SimpanKomponenGajiAsync(
+        KomponenGajiRequest request,
+        CancellationToken ct = default)
+        => KirimAsync<List<KomponenGajiDto>>(
+            HttpMethod.Post,
+            "komponen_gaji.php",
+            request,
+            butuhToken: true,
+            ct);
+
+    /// <summary>Koreksi qty/nilai satu komponen untuk satu sales (mis. jumlah kunjungan).</summary>
+    public Task<ApiResult<PenggajianData>> KoreksiKomponenGajiAsync(
+        KoreksiKomponenGajiRequest request,
+        CancellationToken ct = default)
+        => KirimAsync<PenggajianData>(
+            HttpMethod.Post,
+            "penggajian.php",
+            request,
             butuhToken: true,
             ct);
 

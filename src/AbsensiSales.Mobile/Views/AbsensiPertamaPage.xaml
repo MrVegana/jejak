@@ -145,6 +145,49 @@
                     </VerticalStackLayout>
                 </controls:SolidCard>
 
+                <!-- Presensi: clock in / clock out -->
+                <controls:SolidCard Tone="White"
+                                    Margin="0,0,0,12"
+                                    IsVisible="{Binding TampilkanPresensi}">
+                    <VerticalStackLayout Spacing="10">
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0"
+                                   Text="Presensi hari ini"
+                                   Style="{StaticResource SectionTitle}"
+                                   VerticalOptions="Center"/>
+                            <Label Grid.Column="1"
+                                   Text="Aktif"
+                                   Style="{StaticResource BadgeNavy}"
+                                   VerticalOptions="Center"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Grid.Column="0"
+                                    Text="{Binding LabelClockIn}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding ClockInCommand}"
+                                    IsEnabled="{Binding BisaClockIn}"
+                                    AutomationId="ButtonClockIn"/>
+                            <Button Grid.Column="1"
+                                    Text="{Binding LabelClockOut}"
+                                    Style="{StaticResource NavyButton}"
+                                    Command="{Binding ClockOutCommand}"
+                                    IsEnabled="{Binding BisaClockOut}"
+                                    AutomationId="ButtonClockOut"/>
+                        </Grid>
+
+                        <Label Text="{Binding JamMasukLabel, StringFormat='Clock in dibuka mulai pukul {0} WIB.'}"
+                               Style="{StaticResource SubtitleLabel}"
+                               IsVisible="{Binding MenungguJamMasuk}"/>
+
+                        <Label Text="Anda sudah clock out. Pencatatan kunjungan hari ini ditutup dan akan dibuka kembali besok."
+                               Style="{StaticResource SubtitleLabel}"
+                               IsVisible="{Binding PresensiSelesai}"/>
+
+                    </VerticalStackLayout>
+                </controls:SolidCard>
+
                 <!-- Lokasi -->
                 <controls:SolidCard Tone="White"
                                     Margin="0,0,0,12">

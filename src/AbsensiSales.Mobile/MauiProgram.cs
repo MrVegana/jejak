@@ -38,6 +38,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<GpsService>();
         builder.Services.AddSingleton<FaceService>();
         builder.Services.AddSingleton<NotificationService>();
+        builder.Services.AddSingleton<PresensiStateService>();
 
         // Shell (di-inject agar bisa lewat DI)
         builder.Services.AddSingleton<AppShell>();

@@ -104,6 +104,16 @@
                             </controls:FloatingCard.GestureRecognizers>
                         </controls:FloatingCard>
 
+                        <controls:FloatingCard x:Name="ItemPresensi" Style="{StaticResource MenuItem}" Margin="0,1">
+                            <HorizontalStackLayout Spacing="10">
+                                <Label x:Name="IkonPresensi" Text="&#xe8b5;" Style="{StaticResource MenuIcon}" />
+                                <Label x:Name="LabelPresensi" Text="Jam presensi" TextColor="{StaticResource TextPrimary}" FontSize="14" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <controls:FloatingCard.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="MenuPresensi_Tapped" />
+                            </controls:FloatingCard.GestureRecognizers>
+                        </controls:FloatingCard>
+
                     </VerticalStackLayout>
                 </ScrollView>
 

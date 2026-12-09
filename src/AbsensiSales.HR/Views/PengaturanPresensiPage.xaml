@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="AbsensiSales.HR.Views.PengaturanPresensiPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:AbsensiSales.HR.ViewModels"
+    xmlns:controls="clr-namespace:AbsensiSales.HR.Controls"
+    x:DataType="vm:PengaturanPresensiViewModel"
+    Title="Pengaturan Presensi">
+
+    <ContentPage.Resources>
+        <Style x:Key="FormLabel" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        </Style>
+        <Style x:Key="FormHint" TargetType="Label">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid>
+
+        <ScrollView>
+            <VerticalStackLayout Padding="8,6" Spacing="14">
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Pengaturan presensi" Style="{StaticResource PageTitle}" />
+                    <Label Text="Atur jam clock in dan clock out untuk aplikasi mobile sales. Perubahan berlaku saat sales membuka aplikasi." Style="{StaticResource PageSubtitle}" />
+                </VerticalStackLayout>
+
+                <Label Text="{Binding PesanError}"
+                       IsVisible="{Binding AdaError}"
+                       TextColor="{StaticResource Danger}"
+                       FontSize="12" />
+
+                <!-- Ringkasan aturan aktif -->
+                <Border Style="{StaticResource KpiCard}" Background="{StaticResource KpiPrimaryGradient}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Aturan aktif" Style="{StaticResource KpiLabel}" />
+                        <Label Text="{Binding RingkasanAturan}"
+                               FontSize="14"
+                               FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="{Binding InfoTerakhir}"
+                               IsVisible="{Binding AdaInfoTerakhir}"
+                               Style="{StaticResource KpiHint}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Form jam -->
+                <controls:FloatingCard Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="Jam presensi" Style="{StaticResource SectionTitle}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="14" RowDefinitions="Auto,Auto">
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="4">
+                                <Label Text="Jam clock in *" Style="{StaticResource FormLabel}" />
+                                <Border Style="{StaticResource InputCard}">
+                                    <TimePicker Time="{Binding JamMasuk}" Format="HH:mm" />
+                                </Border>
+                                <Label Text="Sales hanya bisa clock in mulai jam ini (memakai jam perangkat)." Style="{StaticResource FormHint}" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="4">
+                                <Label Text="Jam clock out (referensi)" Style="{StaticResource FormLabel}" />
+                                <Border Style="{StaticResource InputCard}">
+                                    <TimePicker Time="{Binding JamPulang}" Format="HH:mm" />
+                                </Border>
+                                <Label Text="Informasi jam pulang. Clock out tetap bisa dilakukan manual kapan saja." Style="{StaticResource FormHint}" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <BoxView HeightRequest="1" BackgroundColor="{StaticResource Border}" />
+
+                        <!-- Status aktif -->
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="3">
+                                <Label Text="Aktifkan fitur presensi" Style="{StaticResource SectionTitle}" FontSize="14" />
+                                <Label Text="Jika dimatikan, tombol clock in/out disembunyikan dan sales bebas mencatat kunjungan." Style="{StaticResource FormHint}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    IsToggled="{Binding PresensiAktif}"
+                                    OnColor="{StaticResource Primary}"
+                                    VerticalOptions="Center" />
+                        </Grid>
+
+                        <Label Text="Status clock in/out disimpan di perangkat sales dan otomatis direset saat lewat tengah malam (00:00)."
+                               Style="{StaticResource FormHint}" />
+
+                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                            <Button Grid.Column="0"
+                                    Text="Simpan pengaturan"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding SimpanCommand}"
+                                    IsEnabled="{Binding BisaSimpan}" />
+                            <Button Grid.Column="1"
+                                    Text="Nonaktifkan"
+                                    Style="{StaticResource RejectButton}"
+                                    Command="{Binding NonaktifkanCommand}"
+                                    IsEnabled="{Binding BisaSimpan}" />
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </controls:FloatingCard>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+</ContentPage>

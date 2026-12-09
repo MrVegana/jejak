@@ -199,6 +199,14 @@ if ($alasan === '') {
     gagal('Alasan wajib diisi.', 'MISSING_ALASAN', 400);
 }
 
+// Lampiran harus path hasil upload_lampiran.php, bukan string sembarang.
+if ($lampiran !== '') {
+    $lampiran = str_replace('\\', '/', $lampiran);
+    if (!preg_match('#^uploads/izin_[A-Za-z0-9._-]+$#', $lampiran)) {
+        gagal('Lampiran tidak valid. Unggah ulang berkas.', 'INVALID_LAMPIRAN', 400);
+    }
+}
+
 $kolomPermohonan = kolomTabel($pdo, 'tbl_permohonan');
 $adaLampiran = in_array('lampiran', $kolomPermohonan, true);
 

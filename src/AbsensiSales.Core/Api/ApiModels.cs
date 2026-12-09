@@ -288,6 +288,20 @@ public sealed class UploadFotoData
     public string Url { get; set; } = string.Empty;
 }
 
+/* ============================================================
+ * upload_lampiran.php — lampiran surat izin/cuti
+ * ============================================================ */
+public sealed class UploadLampiranData
+{
+    /// <summary>Path relatif yang disimpan di tbl_permohonan.lampiran.</summary>
+    [JsonPropertyName("file")]
+    public string File { get; set; } = string.Empty;
+
+    /// <summary>URL absolut untuk membuka berkas.</summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = string.Empty;
+}
+
 public sealed class CheckInData
 {
     [JsonPropertyName("id_kunjungan")]
@@ -717,7 +731,41 @@ public sealed class TokoRequest
 }
 
 /* ============================================================
- * penggajian.php (khusus HR)
+ * presensi.php — pengaturan jam clock in / clock out
+ * ============================================================ */
+public sealed class PengaturanPresensiDto
+{
+    /// <summary>Jam paling awal sales boleh clock in, format "HH:MM".</summary>
+    [JsonPropertyName("jam_masuk")]
+    public string JamMasuk { get; set; } = "08:00";
+
+    /// <summary>Jam referensi pulang, format "HH:MM" (boleh null).</summary>
+    [JsonPropertyName("jam_pulang")]
+    public string? JamPulang { get; set; }
+
+    /// <summary>False berarti fitur clock in/out dimatikan di aplikasi mobile.</summary>
+    [JsonPropertyName("presensi_aktif")]
+    public bool PresensiAktif { get; set; } = true;
+
+    /// <summary>Waktu terakhir HR mengubah pengaturan.</summary>
+    [JsonPropertyName("diperbarui")]
+    public string? Diperbarui { get; set; }
+}
+
+public sealed class PengaturanPresensiRequest
+{
+    [JsonPropertyName("jam_masuk")]
+    public string JamMasuk { get; set; } = "08:00";
+
+    [JsonPropertyName("jam_pulang")]
+    public string? JamPulang { get; set; }
+
+    [JsonPropertyName("presensi_aktif")]
+    public bool PresensiAktif { get; set; } = true;
+}
+
+/* ============================================================
+ * penggajian.php / komponen_gaji.php (khusus HR)
  * ============================================================ */
 public sealed class PengaturanGajiDto
 {
@@ -731,7 +779,87 @@ public sealed class PengaturanGajiDto
     public decimal InsentifPerKunjungan { get; set; }
 
     [JsonPropertyName("periode_berlaku")]
-    public string PeriodeBerlaku { get; set; } = string.Empty;
+    public string? PeriodeBerlaku { get; set; }
+}
+
+/// <summary>Satu baris tbl_komponen_gaji = satu kolom di tabel payroll.</summary>
+public sealed class KomponenGajiDto
+{
+    [JsonPropertyName("id_komponen")]
+    public int IdKomponen { get; set; }
+
+    [JsonPropertyName("kode")]
+    public string Kode { get; set; } = string.Empty;
+
+    [JsonPropertyName("nama")]
+    public string Nama { get; set; } = string.Empty;
+
+    [JsonPropertyName("jenis")]
+    public string Jenis { get; set; } = "Pendapatan";
+
+    [JsonPropertyName("tipe")]
+    public string Tipe { get; set; } = "Nominal";
+
+    [JsonPropertyName("nilai")]
+    public decimal Nilai { get; set; }
+
+    [JsonPropertyName("sumber")]
+    public string Sumber { get; set; } = "Manual";
+
+    [JsonPropertyName("bisa_diedit")]
+    public bool BisaDiedit { get; set; }
+
+    [JsonPropertyName("urutan")]
+    public int Urutan { get; set; }
+
+    [JsonPropertyName("aktif")]
+    public bool Aktif { get; set; } = true;
+
+    [JsonPropertyName("keterangan")]
+    public string? Keterangan { get; set; }
+
+    [JsonPropertyName("periode_berlaku")]
+    public string? PeriodeBerlaku { get; set; }
+}
+
+/// <summary>Rincian nilai satu komponen untuk satu sales pada satu periode.</summary>
+public sealed class PayrollRincianDto
+{
+    [JsonPropertyName("id_komponen")]
+    public int IdKomponen { get; set; }
+
+    [JsonPropertyName("kode")]
+    public string Kode { get; set; } = string.Empty;
+
+    [JsonPropertyName("nama")]
+    public string Nama { get; set; } = string.Empty;
+
+    [JsonPropertyName("jenis")]
+    public string Jenis { get; set; } = "Pendapatan";
+
+    [JsonPropertyName("tipe")]
+    public string Tipe { get; set; } = "Nominal";
+
+    [JsonPropertyName("qty")]
+    public decimal Qty { get; set; }
+
+    [JsonPropertyName("satuan")]
+    public string? Satuan { get; set; }
+
+    [JsonPropertyName("nilai_satuan")]
+    public decimal NilaiSatuan { get; set; }
+
+    [JsonPropertyName("subtotal")]
+    public decimal Subtotal { get; set; }
+
+    [JsonPropertyName("bisa_diedit")]
+    public bool BisaDiedit { get; set; }
+
+    [JsonPropertyName("diedit")]
+    public bool Diedit { get; set; }
+
+    [JsonPropertyName("keterangan")]
+    public string? Keterangan { get; set; }
 }
 
 public sealed class PayrollItemDto
@@ -751,6 +879,9 @@ public sealed class PayrollItemDto
     [JsonPropertyName("hari_kerja")]
     public int HariKerja { get; set; }
 
+    [JsonPropertyName("hari_hadir")]
+    public int HariHadir { get; set; }
+
     [JsonPropertyName("kunjungan_valid")]
     public int KunjunganValid { get; set; }
 
@@ -760,11 +891,17 @@ public sealed class PayrollItemDto
     [JsonPropertyName("gaji_pokok")]
     public decimal GajiPokok { get; set; }
 
+    [JsonPropertyName("total_uang_ongkos")]
+    public decimal TotalUangOngkos { get; set; }
+
     [JsonPropertyName("insentif_per_kunjungan")]
     public decimal InsentifPerKunjungan { get; set; }
 
     [JsonPropertyName("total_insentif")]
     public decimal TotalInsentif { get; set; }
+
+    [JsonPropertyName("total_pendapatan")]
+    public decimal TotalPendapatan { get; set; }
 
     [JsonPropertyName("total_potongan")]
     public decimal TotalPotongan { get; set; }
@@ -780,6 +917,9 @@ public sealed class PayrollItemDto
 
     [JsonPropertyName("tanggal_proses")]
     public string? TanggalProses { get; set; }
+
+    [JsonPropertyName("rincian")]
+    public List<PayrollRincianDto> Rincian { get; set; } = new();
 }
 
 public sealed class PenggajianData
@@ -790,6 +930,9 @@ public sealed class PenggajianData
     [JsonPropertyName("pengaturan")]
     public PengaturanGajiDto? Pengaturan { get; set; }
 
+    [JsonPropertyName("komponen")]
+    public List<KomponenGajiDto> Komponen { get; set; } = new();
+
     [JsonPropertyName("hari_kerja_bulanan")]
     public int HariKerjaBulanan { get; set; } = 22;
 
@@ -798,4 +941,70 @@ public sealed class PenggajianData
 
     [JsonPropertyName("items")]
     public List<PayrollItemDto> Items { get; set; } = new();
+}
+
+public sealed class KomponenGajiRequest
+{
+    [JsonPropertyName("action")]
+    public string Action { get; set; } = "create";
+
+    [JsonPropertyName("id_komponen")]
+    public int? IdKomponen { get; set; }
+
+    [JsonPropertyName("kode")]
+    public string? Kode { get; set; }
+
+    [JsonPropertyName("nama")]
+    public string? Nama { get; set; }
+
+    [JsonPropertyName("jenis")]
+    public string? Jenis { get; set; }
+
+    [JsonPropertyName("tipe")]
+    public string? Tipe { get; set; }
+
+    [JsonPropertyName("nilai")]
+    public decimal? Nilai { get; set; }
+
+    [JsonPropertyName("sumber")]
+    public string? Sumber { get; set; }
+
+    [JsonPropertyName("bisa_diedit")]
+    public bool? BisaDiedit { get; set; }
+
+    [JsonPropertyName("urutan")]
+    public int? Urutan { get; set; }
+
+    [JsonPropertyName("aktif")]
+    public bool? Aktif { get; set; }
+
+    [JsonPropertyName("keterangan")]
+    public string? Keterangan { get; set; }
+
+    [JsonPropertyName("periode_berlaku")]
+    public string? PeriodeBerlaku { get; set; }
+}
+
+public sealed class KoreksiKomponenGajiRequest
+{
+    [JsonPropertyName("action")]
+    public string Action { get; set; } = "update_item";
+
+    [JsonPropertyName("periode")]
+    public string Periode { get; set; } = string.Empty;
+
+    [JsonPropertyName("id_sales")]
+    public int IdSales { get; set; }
+
+    [JsonPropertyName("id_komponen")]
+    public int IdKomponen { get; set; }
+
+    [JsonPropertyName("qty")]
+    public decimal? Qty { get; set; }
+
+    [JsonPropertyName("nilai_satuan")]
+    public decimal? NilaiSatuan { get; set; }
+
+    [JsonPropertyName("keterangan")]
+    public string? Keterangan { get; set; }
 }

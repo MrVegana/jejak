@@ -98,6 +98,9 @@ public partial class WorkspacePage : ContentPage
             case ViewModels.PayrollViewModel payvm:
                 _ = payvm.MuatAsync();
                 break;
+            case ViewModels.PengaturanPresensiViewModel presensivm:
+                _ = presensivm.MuatAsync();
+                break;
         }
     }
 
@@ -149,6 +152,13 @@ public partial class WorkspacePage : ContentPage
         OnNavigated(typeof(PayrollPage), null);
     }
 
+    private void MenuPresensi_Tapped(object? sender, TappedEventArgs e)
+    {
+        LabelBreadcrumb.Text = "Kepegawaian / Pengaturan jam presensi";
+        SorotMenu(ItemPresensi);
+        OnNavigated(typeof(PengaturanPresensiPage), null);
+    }
+
     private async void Logout_Tapped(object? sender, TappedEventArgs e)
     {
         try
@@ -176,7 +186,7 @@ public partial class WorkspacePage : ContentPage
         Color ikonNormal = (Color)warna["TextSecondary"];
         Color teksNormal = (Color)warna["TextPrimary"];
 
-        foreach (var item in new FloatingCard[] { ItemDashboard, ItemAbsensi, ItemLaporan, ItemApproval, ItemMaster, ItemPayroll })
+        foreach (var item in new FloatingCard[] { ItemDashboard, ItemAbsensi, ItemLaporan, ItemApproval, ItemMaster, ItemPayroll, ItemPresensi })
         {
             bool dipilih = ReferenceEquals(item, aktif);
 

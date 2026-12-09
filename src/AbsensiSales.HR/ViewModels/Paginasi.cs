@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -13,6 +14,9 @@ public class HalamanNomorItem
     public bool Aktif { get; init; }
     public bool BisaKlik => Nomor > 0;
     public string Teks => Nomor > 0 ? Nomor.ToString() : "…";
+
+    /// <summary>Perintah pagination induk, dibawa per item agar template tidak perlu RelativeSource.</summary>
+    public ICommand? Perintah { get; init; }
 }
 
 /// <summary>
@@ -129,7 +133,7 @@ public partial class Paginasi : ObservableObject
         {
             if (sebelumnya.HasValue && nomor - sebelumnya.Value > 1)
             {
-                Nomor.Add(new HalamanNomorItem { Nomor = 0, Aktif = false });
+                Nomor.Add(new HalamanNomorItem { Nomor = 0, Aktif = false, Perintah = PilihCommand });
             }
 
             Nomor.Add(BuatNomor(nomor));
@@ -138,5 +142,5 @@ public partial class Paginasi : ObservableObject
     }
 
     private HalamanNomorItem BuatNomor(int nomor) =>
-        new() { Nomor = nomor, Aktif = nomor == Halaman };
+        new() { Nomor = nomor, Aktif = nomor == Halaman, Perintah = PilihCommand };
 }

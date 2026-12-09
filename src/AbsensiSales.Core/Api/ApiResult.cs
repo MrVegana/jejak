@@ -11,7 +11,7 @@ public sealed class ApiResult<T>
     /// <summary>Pesan dari server atau pesan kesalahan lokal.</summary>
     public string Pesan { get; init; } = string.Empty;
 
-    /// <summary>Kode error dari PHP, mis. TOKEN_INVALID, ALREADY_CHECKED_IN.</summary>
+    /// <summary>Kode error dari PHP, mis. TOKEN_INVALID, CHECKIN_FAILED.</summary>
     public string? Kode { get; init; }
 
     /// <summary>HTTP status (0 kalau tidak ada response / jaringan gagal).</summary>

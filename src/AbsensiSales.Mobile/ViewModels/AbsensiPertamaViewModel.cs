@@ -14,29 +14,35 @@ public partial class AbsensiPertamaViewModel : ObservableObject
 {
     private const int TargetKunjunganHarian = 8;
 
+    private static readonly TimeSpan JamMasukDefault = new(8, 0, 0);
+
     private readonly SessionService _session;
     private readonly ApiService _api;
     private readonly GpsService _gps;
     private readonly NotificationService _notif;
     private readonly AbsensiFlowState _flow;
+    private readonly PresensiStateService _presensi;
 
     private double _latitude;
     private double _longitude;
     private double _akurasi;
     private IDispatcherTimer? _jamTimer;
+    private DateTime _tanggalAktif = DateTime.Today;
 
     public AbsensiPertamaViewModel(
         SessionService session,
         ApiService api,
         GpsService gps,
         NotificationService notif,
-        AbsensiFlowState flowState)
+        AbsensiFlowState flowState,
+        PresensiStateService presensi)
     {
         _session = session;
         _api = api;
         _gps = gps;
         _notif = notif;
         _flow = flowState;
+        _presensi = presensi;
     }
 
     [ObservableProperty]
@@ -74,6 +80,51 @@ public partial class AbsensiPertamaViewModel : ObservableObject
     [ObservableProperty]
     private bool _kameraSiap = true;
 
+    // ---- Presensi (clock in / clock out) ----
+
+    private TimeSpan _jamMasuk = JamMasukDefault;
+
+    [ObservableProperty]
+    private bool _presensiAktif;
+
+    [ObservableProperty]
+    private bool _sudahClockIn;
+
+    [ObservableProperty]
+    private bool _sudahClockOut;
+
+    [ObservableProperty]
+    private bool _bisaClockIn;
+
+    [ObservableProperty]
+    private bool _bisaClockOut;
+
+    [ObservableProperty]
+    private string _jamMasukLabel = "08:00";
+
+    [ObservableProperty]
+    private string _jamClockIn = string.Empty;
+
+    [ObservableProperty]
+    private string _jamClockOut = string.Empty;
+
+    /// <summary>Fitur clock in/out tampil hanya bila HR mengaktifkannya.</summary>
+    public bool TampilkanPresensi => PresensiAktif;
+
+    /// <summary>Masih menunggu jam masuk (belum boleh clock in).</summary>
+    public bool MenungguJamMasuk => PresensiAktif && !SudahClockIn && !BisaClockIn;
+
+    /// <summary>Sudah clock out: pencatatan kunjungan hari ini ditutup.</summary>
+    public bool PresensiSelesai => PresensiAktif && SudahClockOut;
+
+    public string LabelClockIn => SudahClockIn
+        ? $"Masuk {JamClockIn}"
+        : $"Clock in ({JamMasukLabel})";
+
+    public string LabelClockOut => SudahClockOut
+        ? $"Pulang {JamClockOut}"
+        : "Clock out";
+
     public double Progress => Math.Min(1, (double)KunjunganTercatat / TargetKunjunganHarian);
 
     public string LabelProgress => $"{KunjunganTercatat} dari {TargetKunjunganHarian} toko";
@@ -83,7 +134,13 @@ public partial class AbsensiPertamaViewModel : ObservableObject
 
     public bool TargetTercapai => KunjunganTercatat >= TargetKunjunganHarian;
 
-    public bool BisaAbsen => !TargetTercapai;
+    /// <summary>
+    /// Kunjungan hanya bisa dicatat bila target belum penuh, dan bila presensi
+    /// aktif: sudah clock in dan belum clock out.
+    /// </summary>
+    public bool BisaAbsen => !TargetTercapai && PresensiBolehKunjungan;
+
+    private bool PresensiBolehKunjungan => !PresensiAktif || (SudahClockIn && !SudahClockOut);
 
     public string JudulAbsensi => TargetTercapai
         ? "Target harian tercapai"
@@ -106,6 +163,48 @@ public partial class AbsensiPertamaViewModel : ObservableObject
         OnPropertyChanged(nameof(LabelTombol));
     }
 
+    partial void OnPresensiAktifChanged(bool value)
+    {
+        OnPropertyChanged(nameof(TampilkanPresensi));
+        OnPropertyChanged(nameof(MenungguJamMasuk));
+        OnPropertyChanged(nameof(PresensiSelesai));
+        OnPropertyChanged(nameof(BisaAbsen));
+    }
+
+    partial void OnSudahClockInChanged(bool value)
+    {
+        OnPropertyChanged(nameof(LabelClockIn));
+        OnPropertyChanged(nameof(MenungguJamMasuk));
+        OnPropertyChanged(nameof(BisaAbsen));
+    }
+
+    partial void OnSudahClockOutChanged(bool value)
+    {
+        OnPropertyChanged(nameof(LabelClockOut));
+        OnPropertyChanged(nameof(PresensiSelesai));
+        OnPropertyChanged(nameof(BisaAbsen));
+    }
+
+    partial void OnBisaClockInChanged(bool value)
+    {
+        OnPropertyChanged(nameof(MenungguJamMasuk));
+    }
+
+    partial void OnJamMasukLabelChanged(string value)
+    {
+        OnPropertyChanged(nameof(LabelClockIn));
+    }
+
+    partial void OnJamClockInChanged(string value)
+    {
+        OnPropertyChanged(nameof(LabelClockIn));
+    }
+
+    partial void OnJamClockOutChanged(string value)
+    {
+        OnPropertyChanged(nameof(LabelClockOut));
+    }
+
     public async void OnAppearing()
     {
         var sales = _session.SalesAktif;
@@ -117,15 +216,22 @@ public partial class AbsensiPertamaViewModel : ObservableObject
 
         TanggalManusia = ApiMapper.Tanggal(DateTime.Now);
         WaktuSekarang = DateTime.Now.ToString("HH:mm:ss");
+        _tanggalAktif = DateTime.Today;
         MulaiJam();
+
+        await MuatPengaturanPresensiAsync();
+        TerapkanPresensi(DateTime.Now);
 
         await MuatKunjunganHariIniAsync();
 
         // Simpan jam absensi pertama hari ini; jangan ditimpa saat kunjungan berikutnya.
+        // Bila presensi aktif, jam clock in menjadi acuan absensi pertama.
         if (string.IsNullOrWhiteSpace(_flow.WaktuAbsensiAwal)
             || _flow.Tanggal != _session.TanggalHariIni)
         {
-            _flow.WaktuAbsensiAwal = WaktuSekarang;
+            _flow.WaktuAbsensiAwal = PresensiAktif && SudahClockIn && !string.IsNullOrEmpty(JamClockIn)
+                ? JamClockIn
+                : WaktuSekarang;
             _flow.Tanggal = _session.TanggalHariIni;
         }
 
@@ -185,6 +291,32 @@ public partial class AbsensiPertamaViewModel : ObservableObject
         var sekarang = DateTime.Now;
         WaktuSekarang = sekarang.ToString("HH:mm:ss");
         TanggalManusia = ApiMapper.Tanggal(sekarang);
+
+        // Lewat tengah malam (tanggal device berganti): mulai hari baru.
+        if (sekarang.Date != _tanggalAktif)
+        {
+            _tanggalAktif = sekarang.Date;
+            _flow.Reset();
+            _flow.WaktuAbsensiAwal = string.Empty;
+            _flow.Tanggal = string.Empty;
+            _ = MuatAwalHariBaruAsync(sekarang);
+            return;
+        }
+
+        // Perbarui status clock in setiap detik: terbuka otomatis saat
+        // jam masuk tercapai, tanpa perlu membuka ulang halaman.
+        if (PresensiAktif && !SudahClockIn && !SudahClockOut)
+        {
+            TerapkanPresensi(sekarang);
+        }
+    }
+
+    /// <summary>Memuat ulang data saat tanggal berganti (00:00) memakai jam device.</summary>
+    private async Task MuatAwalHariBaruAsync(DateTime sekarang)
+    {
+        await MuatPengaturanPresensiAsync();
+        TerapkanPresensi(sekarang);
+        await MuatKunjunganHariIniAsync();
     }
 
     private async void PerbaruiPeta(double lat, double lon, double akurasi)
@@ -260,9 +392,147 @@ public partial class AbsensiPertamaViewModel : ObservableObject
             : $"Tercatat - pukul {ApiMapper.Jam(pertama.WaktuCheckin)}";
     }
 
+    private async Task MuatPengaturanPresensiAsync()
+    {
+        var hasil = await _api.GetPengaturanPresensiAsync();
+        if (!hasil.Sukses || hasil.Data is null)
+        {
+            // Gagal baca pengaturan: jangan memblokir sales. Anggap presensi
+            // nonaktif sehingga kunjungan tetap bisa dicatat seperti biasa.
+            PresensiAktif = false;
+            return;
+        }
+
+        PresensiAktif = hasil.Data.PresensiAktif;
+        _jamMasuk = ParseJam(hasil.Data.JamMasuk, JamMasukDefault);
+        JamMasukLabel = _jamMasuk.ToString(@"hh\:mm");
+    }
+
+    /// <summary>
+    /// Sinkronkan status clock in/out di layar dari penyimpanan perangkat +
+    /// jam device. Dipanggil saat halaman tampil dan setiap detik oleh timer.
+    /// </summary>
+    private void TerapkanPresensi(DateTime sekarang)
+    {
+        if (!PresensiAktif)
+        {
+            SudahClockIn = false;
+            SudahClockOut = false;
+            BisaClockIn = false;
+            BisaClockOut = false;
+            JamClockIn = string.Empty;
+            JamClockOut = string.Empty;
+            return;
+        }
+
+        var status = _presensi.HariIni(sekarang);
+        SudahClockIn = status.SudahMasuk;
+        SudahClockOut = status.SudahPulang;
+        JamClockIn = status.JamMasuk ?? string.Empty;
+        JamClockOut = status.JamPulang ?? string.Empty;
+
+        // Clock in terbuka bila jam device sudah melewati jam masuk.
+        BisaClockIn = !SudahClockIn && !SudahClockOut && sekarang.TimeOfDay >= _jamMasuk;
+        BisaClockOut = SudahClockIn && !SudahClockOut;
+    }
+
+    private static TimeSpan ParseJam(string? nilai, TimeSpan fallback)
+    {
+        if (!string.IsNullOrWhiteSpace(nilai)
+            && TimeSpan.TryParse(nilai, System.Globalization.CultureInfo.InvariantCulture, out var hasil))
+        {
+            return hasil;
+        }
+
+        return fallback;
+    }
+
+    [RelayCommand]
+    private async Task ClockInAsync()
+    {
+        var sekarang = DateTime.Now;
+        TerapkanPresensi(sekarang);
+
+        if (!PresensiAktif)
+        {
+            return;
+        }
+
+        if (!BisaClockIn)
+        {
+            await _notif.ShowErrorAsync(SudahClockIn
+                ? "Anda sudah clock in hari ini."
+                : $"Clock in dibuka mulai pukul {JamMasukLabel}.");
+            return;
+        }
+
+        _presensi.ClockIn(sekarang);
+        _flow.WaktuAbsensiAwal = sekarang.ToString("HH:mm:ss");
+        _flow.Tanggal = _session.TanggalHariIni;
+
+        TerapkanPresensi(sekarang);
+        await _notif.ShowSuccessAsync($"Clock in tercatat pukul {JamClockIn} WIB.");
+    }
+
+    [RelayCommand]
+    private async Task ClockOutAsync()
+    {
+        var sekarang = DateTime.Now;
+        TerapkanPresensi(sekarang);
+
+        if (!PresensiAktif)
+        {
+            return;
+        }
+
+        if (!SudahClockIn)
+        {
+            await _notif.ShowErrorAsync("Clock in terlebih dahulu sebelum clock out.");
+            return;
+        }
+
+        if (SudahClockOut)
+        {
+            await _notif.ShowErrorAsync("Anda sudah clock out hari ini.");
+            return;
+        }
+
+        bool yakin = await Shell.Current.DisplayAlert(
+            "Clock out",
+            "Clock out akan menutup pencatatan kunjungan hari ini. Lanjutkan?",
+            "Clock out",
+            "Batal");
+
+        if (!yakin)
+        {
+            return;
+        }
+
+        _presensi.ClockOut(sekarang);
+        TerapkanPresensi(sekarang);
+        await _notif.ShowSuccessAsync(
+            $"Clock out tercatat pukul {JamClockOut} WIB. Pencatatan kunjungan hari ini ditutup.");
+    }
+
     [RelayCommand]
     private async Task CatatAbsensiAsync()
     {
+        TerapkanPresensi(DateTime.Now);
+
+        if (PresensiAktif && !SudahClockIn)
+        {
+            await _notif.ShowErrorAsync(
+                $"Clock in terlebih dahulu sebelum mencatat kunjungan ({JamMasukLabel}).");
+            return;
+        }
+
+        if (PresensiAktif && SudahClockOut)
+        {
+            await _notif.ShowErrorAsync(
+                "Anda sudah clock out. Pencatatan kunjungan hari ini sudah ditutup.");
+            return;
+        }
+
         var lokasi = await _gps.GetLokasiAsync();
         if (lokasi is null)
         {

@@ -78,22 +78,14 @@ if ($action === 'checkin') {
         $dalamRadius = $jarak <= $radius;
     }
 
-    // Cegah check-in ganda ke toko yang sama tanpa check-out.
-    $stmt = $pdo->prepare(
-        'SELECT id_kunjungan FROM tbl_kunjungan
-         WHERE id_sales = ? AND id_toko = ?
-           AND DATE(waktu_checkin) = CURDATE()
-           AND waktu_checkout IS NULL
-         LIMIT 1'
-    );
-    $stmt->execute([$idSales, $idToko]);
-    if ($stmt->fetch()) {
-        gagal(
-            'Anda sudah check-in ke toko ini hari ini dan belum check-out.',
-            'ALREADY_CHECKED_IN',
-            409
-        );
-    }
+    // Satu check-in = satu catatan kunjungan (point-in-time), bukan sesi
+    // masuk/keluar. Aplikasi mobile tidak memanggil check-out per kunjungan;
+    // yang menutup pencatatan adalah clock-out harian di sisi klien.
+    //
+    // Karena itu kunjungan ke toko yang sama boleh dicatat berkali-kali dalam
+    // sehari (tiap check-in menjadi baris baru). Jangan menolak dengan
+    // ALREADY_CHECKED_IN: dulu itu membuat sales tidak bisa mencatat kunjungan
+    // ulang ke toko yang sama, dan catatan barunya ikut tidak tersimpan.
 
     // Kolom opsional: hanya diisi kalau sudah ada di database.
     $kolom = kolomTabel($pdo, 'tbl_kunjungan');

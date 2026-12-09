@@ -13,6 +13,7 @@ public partial class VerifikasiDataViewModel : ObservableObject
     private readonly AbsensiFlowState _flow;
     private readonly NotificationService _notif;
     private bool _sudahDisimpan;
+    private bool _sedangMenyimpan;
 
     public VerifikasiDataViewModel(
         SessionService session,
@@ -60,18 +61,22 @@ public partial class VerifikasiDataViewModel : ObservableObject
     private bool _validasiGagal;
 
     [ObservableProperty]
+    private string _judulGagal = "Data belum lengkap";
+
+    [ObservableProperty]
     private string _pesanGagal = string.Empty;
 
     public async void OnAppearing()
     {
-        if (_sudahDisimpan)
+        if (_sudahDisimpan || _sedangMenyimpan)
             return;
 
         var sales = _session.SalesAktif;
         if (sales is null || _flow.TokoTerpilih is null)
         {
             ValidasiGagal = true;
-            PesanGagal = "Data kunjungan belum lengkap. Kembali ke Pengisian Data Toko.";
+            JudulGagal = "Data kunjungan belum lengkap";
+            PesanGagal = "Data toko tidak ditemukan. Kembali ke Pengisian Data Toko.";
             await _notif.ShowErrorAsync(PesanGagal);
             return;
         }
@@ -85,6 +90,7 @@ public partial class VerifikasiDataViewModel : ObservableObject
         if (!gpsOk || !wajahOk || !dataOk || !fotoOk)
         {
             ValidasiGagal = true;
+            JudulGagal = "Data belum lengkap";
             var masalah = new List<string>();
             if (!dataOk) masalah.Add("tujuan kunjungan wajib diisi");
             if (!gpsOk) masalah.Add("lokasi di luar radius");
@@ -96,12 +102,30 @@ public partial class VerifikasiDataViewModel : ObservableObject
             return;
         }
 
+        _sedangMenyimpan = true;
+        try
+        {
+            await SimpanKunjunganAsync(sales);
+        }
+        finally
+        {
+            _sedangMenyimpan = false;
+        }
+    }
+
+    /// <summary>
+    /// Unggah foto lalu simpan check-in. Kegagalan server ditampilkan apa adanya
+    /// (bukan selalu "Data belum lengkap") agar penyebab sebenarnya terlihat.
+    /// </summary>
+    private async Task SimpanKunjunganAsync(AbsensiSales.Core.Models.Sales sales)
+    {
         // 1. Unggah foto bukti asli ke backend.
         var unggah = await _api.UploadFotoAsync(_flow.FotoBukti!);
         if (!unggah.Sukses || unggah.Data is null)
         {
             ValidasiGagal = true;
-            PesanGagal = "Foto bukti gagal diunggah. " + unggah.Pesan;
+            JudulGagal = "Foto bukti gagal diunggah";
+            PesanGagal = unggah.Pesan;
             await _notif.ShowErrorAsync(PesanGagal);
             return;
         }
@@ -109,7 +133,7 @@ public partial class VerifikasiDataViewModel : ObservableObject
         // 2. Simpan check-in kunjungan ke database melalui API.
         var hasil = await _api.CheckInAsync(new CheckInRequest
         {
-            IdToko = _flow.TokoTerpilih.Id,
+            IdToko = _flow.TokoTerpilih!.Id,
             LatitudeCheckin = _flow.Latitude,
             LongitudeCheckin = _flow.Longitude,
             FotoBukti = unggah.Data.File,
@@ -122,6 +146,7 @@ public partial class VerifikasiDataViewModel : ObservableObject
         if (!hasil.Sukses || hasil.Data is null)
         {
             ValidasiGagal = true;
+            JudulGagal = "Kunjungan gagal disimpan";
             PesanGagal = hasil.Pesan;
             await _notif.ShowErrorAsync(hasil.Pesan);
             return;

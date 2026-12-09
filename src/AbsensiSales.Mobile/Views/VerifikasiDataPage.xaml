@@ -26,7 +26,7 @@
                 <!-- Data belum lengkap: pesan netral, kegagalan tampil sebagai notifikasi sesaat -->
                 <controls:SolidCard Tone="Yellow" Padding="14" Margin="0,0,0,14" IsVisible="{Binding ValidasiGagal}">
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="Data belum lengkap" TextColor="{StaticResource Navy}" FontFamily="OpenSansSemibold" FontSize="14" />
+                        <Label Text="{Binding JudulGagal}" TextColor="{StaticResource Navy}" FontFamily="OpenSansSemibold" FontSize="14" />
                         <Label Text="{Binding PesanGagal}" TextColor="{StaticResource TextSecondary}" FontSize="12" />
                         <Button Text="Kembali ke Pengisian Data Toko" Style="{StaticResource NavyButton}" Command="{Binding KembaliKeTokoCommand}" HeightRequest="46" />
                     </VerticalStackLayout>
