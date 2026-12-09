@@ -135,36 +135,12 @@
         </controls:FloatingCard>
 
         <!-- Area konten -->
-        <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="14">
-
-            <!-- Top header bar -->
-            <Border Grid.Row="0"
-                    BackgroundColor="{StaticResource Surface}"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="20,10">
-                <Grid RowDefinitions="Auto,1" RowSpacing="0">
-                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,2">
-                        <Label Grid.Column="0"
-                               x:Name="LabelBreadcrumb"
-                               Text="Operasional / Pemantauan absensi"
-                               TextColor="{StaticResource TextSecondary}"
-                               FontSize="13"
-                               VerticalOptions="Center" />
-                        <Label Grid.Column="1"
-                               x:Name="LabelNamaPengguna"
-                               Text="-"
-                               TextColor="#1F2937"
-                               FontFamily="OpenSansSemibold"
-                               FontSize="13"
-                               VerticalOptions="Center" />
-                    </Grid>
-                    <BoxView Grid.Row="1" HeightRequest="1" BackgroundColor="{StaticResource Border}" />
-                </Grid>
-            </Border>
-
-            <!-- Frame halaman -->
-            <Frame x:Name="ContentFrame" Grid.Row="1" Padding="0" HasShadow="False" BackgroundColor="Transparent" />
+        <Grid Grid.Column="1">
+            <!-- Kontainer halaman -->
+            <Border x:Name="ContentFrame"
+                    Padding="0"
+                    BackgroundColor="Transparent"
+                    StrokeThickness="0" />
         </Grid>
 
     </Grid>

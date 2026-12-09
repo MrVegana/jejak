@@ -38,14 +38,6 @@ public partial class WorkspacePage : ContentPage
             return;
         }
 
-        var nama = string.IsNullOrWhiteSpace(_session.NamaPengguna)
-            ? "-"
-            : _session.NamaPengguna;
-        var peran = string.IsNullOrWhiteSpace(_session.RolePengguna)
-            ? "Admin/HRD"
-            : _session.RolePengguna;
-        LabelNamaPengguna.Text = $"{nama} - {peran}";
-
         if (ContentFrame.Content is null)
             BukaDashboard();
     }
@@ -105,7 +97,6 @@ public partial class WorkspacePage : ContentPage
 
     private void BukaDashboard()
     {
-        LabelBreadcrumb.Text = "Ringkasan / Dashboard HR";
         SorotMenu(ItemDashboard);
         OnNavigated(typeof(HrDashboardPage), null);
     }
@@ -114,7 +105,6 @@ public partial class WorkspacePage : ContentPage
 
     private void BukaMonitoring()
     {
-        LabelBreadcrumb.Text = "Operasional / Pemantauan absensi";
         SorotMenu(ItemAbsensi);
         OnNavigated(typeof(MonitoringPage), null);
     }
@@ -123,28 +113,24 @@ public partial class WorkspacePage : ContentPage
 
     private void MenuLaporan_Tapped(object? sender, TappedEventArgs e)
     {
-        LabelBreadcrumb.Text = "Operasional / Pemantauan laporan";
         SorotMenu(ItemLaporan);
         OnNavigated(typeof(LaporanHrPage), null);
     }
 
     private void MenuApproval_Tapped(object? sender, TappedEventArgs e)
     {
-        LabelBreadcrumb.Text = "Kepegawaian / Perizinan HR & sales";
         SorotMenu(ItemApproval);
         OnNavigated(typeof(HrPerizinanPage), null);
     }
 
     private void MenuMaster_Tapped(object? sender, TappedEventArgs e)
     {
-        LabelBreadcrumb.Text = "Kepegawaian / Data master";
         SorotMenu(ItemMaster);
         OnNavigated(typeof(MasterDataPage), null);
     }
 
     private void MenuPayroll_Tapped(object? sender, TappedEventArgs e)
     {
-        LabelBreadcrumb.Text = "Kepegawaian / Perhitungan gaji";
         SorotMenu(ItemPayroll);
         OnNavigated(typeof(PayrollPage), null);
     }

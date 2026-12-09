@@ -222,28 +222,39 @@
                             </Border>
                         </Grid>
 
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="16" RowSpacing="12">
-                            <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2">
-                                <Label Text="Jenis izin / cuti" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                        <Grid ColumnDefinitions="*,*"
+                              RowDefinitions="Auto,Auto,Auto,Auto"
+                              ColumnSpacing="16"
+                              RowSpacing="14">
+
+                            <!-- Baris 1: Kategori & Rentang tanggal -->
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="3">
+                                <Label Text="Kategori" FontSize="11" TextColor="{StaticResource TextSecondary}" />
                                 <Label Text="{Binding DetailTerpilih.Jenis}" FontSize="14" FontFamily="OpenSansSemibold" />
                             </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2">
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="3">
                                 <Label Text="Rentang tanggal" FontSize="11" TextColor="{StaticResource TextSecondary}" />
                                 <Label Text="{Binding DetailTerpilih.Periode}" FontSize="14" />
                             </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Spacing="2">
-                                <Label Text="Alasan" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+
+                            <!-- Baris 2: Alasan / Keterangan & Waktu pengajuan -->
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="3">
+                                <Label Text="Alasan / keterangan" FontSize="11" TextColor="{StaticResource TextSecondary}" />
                                 <Label Text="{Binding DetailTerpilih.Alasan}" FontSize="13" />
                             </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Row="2" Grid.Column="0" Spacing="2">
-                                <Label Text="Lampiran" FontSize="11" TextColor="{StaticResource TextSecondary}" />
-                                <Label Text="{Binding DetailTerpilih.Lampiran}" FontSize="13" TextColor="{StaticResource PrimaryDark}" />
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Row="2" Grid.Column="1" Spacing="2">
-                                <Label Text="Diajukan" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="3">
+                                <Label Text="Waktu pengajuan" FontSize="11" TextColor="{StaticResource TextSecondary}" />
                                 <Label Text="{Binding DetailTerpilih.Diajukan}" FontSize="13" />
                             </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Spacing="2">
+
+                            <!-- Baris 3: Berkas lampiran -->
+                            <VerticalStackLayout Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Spacing="3">
+                                <Label Text="Berkas lampiran" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                                <Label Text="{Binding DetailTerpilih.Lampiran}" FontSize="13" TextColor="{StaticResource PrimaryDark}" />
+                            </VerticalStackLayout>
+
+                            <!-- Baris 4: Catatan HR -->
+                            <VerticalStackLayout Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Spacing="3">
                                 <Label Text="Catatan HR" FontSize="11" TextColor="{StaticResource TextSecondary}" />
                                 <Label Text="{Binding DetailTerpilih.CatatanHr}" FontSize="13" />
                             </VerticalStackLayout>
