@@ -160,25 +160,26 @@ public sealed class PdfService
 
         table.Cell().Element(LabelCell).Text("Hari Kerja");
         table.Cell().Element(ValueCell).Text($"{item.HariKerja} hari");
-        table.Cell().Element(LabelCell).Text("Kunjungan");
-        table.Cell().Element(ValueCell).Text($"{item.KunjunganToko} toko");
+        table.Cell().Element(LabelCell).Text("Hari Hadir");
+        table.Cell().Element(ValueCell).Text($"{item.HariHadir} hari");
 
+        table.Cell().Element(LabelCell).Text("Kunjungan Valid");
+        table.Cell().Element(ValueCell).Text($"{item.KunjunganToko} toko");
         table.Cell().Element(LabelCell).Text("Izin / Cuti");
         table.Cell().Element(ValueCell).Text($"{item.JumlahIzin}x");
+
+        table.Cell().Element(LabelCell).Text("Uang Ongkos");
+        table.Cell().Element(ValueCell).Text(Rupiah(item.TotalUangOngkos));
         table.Cell().Element(LabelCell).Text("Status Target");
         table.Cell().Element(ValueCell).Text(item.StatusTarget);
     }
 
     private static void TulisRincianGaji(TableDescriptor table, PayrollItem item)
     {
-        decimal potonganPerHari = item.JumlahIzin > 0
-            ? item.TotalPotongan / item.JumlahIzin
-            : 0;
-
         table.ColumnsDefinition(columns =>
         {
             columns.RelativeColumn(2.5f);
-            columns.RelativeColumn(2);
+            columns.RelativeColumn(2.4f);
             columns.RelativeColumn(1.3f);
         });
 
@@ -186,17 +187,20 @@ public sealed class PdfService
         table.Cell().Element(HeaderCell).Text("Keterangan");
         table.Cell().Element(HeaderCell).AlignRight().Text("Nominal");
 
-        TulisBarisGaji(table, "Gaji Pokok", "Sesuai pengaturan gaji", Rupiah(item.GajiPokok));
-        TulisBarisGaji(
-            table,
-            "Tunjangan Kunjungan",
-            $"{item.KunjunganToko} x {Rupiah(item.InsentifPerKunjungan)}",
-            Rupiah(item.TotalInsentif));
-        TulisBarisGaji(
-            table,
-            "Potongan Izin",
-            $"{item.JumlahIzin} x {Rupiah(potonganPerHari)}",
-            $"-{Rupiah(item.TotalPotongan)}");
+        if (item.Rincian.Count == 0)
+        {
+            TulisBarisGaji(table, "Gaji Pokok", "Sesuai pengaturan gaji", Rupiah(item.GajiPokok));
+            return;
+        }
+
+        foreach (var rincian in item.Rincian)
+        {
+            var nominal = rincian.IsPotongan
+                ? $"-{Rupiah(rincian.Subtotal)}"
+                : Rupiah(rincian.Subtotal);
+
+            TulisBarisGaji(table, rincian.Nama, rincian.KeteranganTampil, nominal);
+        }
     }
 
     private static void TulisBarisGaji(TableDescriptor table, string komponen, string keterangan, string nominal)
@@ -219,7 +223,7 @@ public sealed class PdfService
                         .FontSize(13)
                         .Bold()
                         .FontColor(Colors.Green.Darken3);
-                    left.Item().Text("Diterima setelah tunjangan dan potongan izin/cuti.")
+                    left.Item().Text("Diterima setelah uang ongkos, insentif kunjungan, dan potongan.")
                         .FontSize(8)
                         .FontColor(Colors.Grey.Darken1);
                 });
@@ -236,21 +240,23 @@ public sealed class PdfService
     {
         table.ColumnsDefinition(columns =>
         {
-            columns.RelativeColumn(2.1f);
-            columns.RelativeColumn(1.1f);
-            columns.RelativeColumn(1);
-            columns.RelativeColumn(1.1f);
+            columns.RelativeColumn(2f);
+            columns.RelativeColumn(1f);
+            columns.RelativeColumn(0.8f);
             columns.RelativeColumn(0.9f);
-            columns.RelativeColumn(1.4f);
-            columns.RelativeColumn(1.4f);
+            columns.RelativeColumn(1.2f);
+            columns.RelativeColumn(0.7f);
+            columns.RelativeColumn(1.1f);
+            columns.RelativeColumn(1.3f);
         });
 
         table.Header(header =>
         {
             header.Cell().Element(HeaderCell).Text("Sales");
             header.Cell().Element(HeaderCell).Text("Kode");
-            header.Cell().Element(HeaderCell).AlignRight().Text("Hari");
+            header.Cell().Element(HeaderCell).AlignRight().Text("Hadir");
             header.Cell().Element(HeaderCell).AlignRight().Text("Kunjungan");
+            header.Cell().Element(HeaderCell).AlignRight().Text("Ongkos");
             header.Cell().Element(HeaderCell).AlignRight().Text("Izin");
             header.Cell().Element(HeaderCell).Text("Status");
             header.Cell().Element(HeaderCell).AlignRight().Text("Gaji Akhir");
@@ -260,8 +266,9 @@ public sealed class PdfService
         {
             table.Cell().Element(BodyCell).Text(item.NamaSales);
             table.Cell().Element(BodyCell).Text(item.KodeSales);
-            table.Cell().Element(BodyCell).AlignRight().Text(item.HariKerja.ToString());
+            table.Cell().Element(BodyCell).AlignRight().Text(item.HariHadir.ToString());
             table.Cell().Element(BodyCell).AlignRight().Text(item.KunjunganToko.ToString());
+            table.Cell().Element(BodyCell).AlignRight().Text(Rupiah(item.TotalUangOngkos));
             table.Cell().Element(BodyCell).AlignRight().Text($"{item.JumlahIzin}x");
             table.Cell().Element(BodyCell).Text(item.StatusTarget);
             table.Cell().Element(BodyCell).AlignRight().Text(Rupiah(item.TotalGaji));

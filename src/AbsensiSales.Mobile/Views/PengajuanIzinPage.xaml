@@ -69,8 +69,41 @@
                         </controls:SolidCard>
 
                         <Label Text="Lampiran surat / bukti (opsional)" FontFamily="OpenSansSemibold" FontSize="12" Margin="0,4,0,0" />
-                        <controls:SolidCard Tone="Yellow" Padding="12,0" StrokeShape="RoundRectangle 14">
-                            <Entry Text="{Binding Lampiran}" Placeholder="Nama file surat/dokter" />
+                        <controls:SolidCard Tone="Yellow" Padding="12" StrokeShape="RoundRectangle 14">
+                            <VerticalStackLayout Spacing="10">
+                                <Label
+                                    Text="{Binding NamaLampiran}"
+                                    FontFamily="OpenSansSemibold"
+                                    FontSize="13"
+                                    LineBreakMode="MiddleTruncation" />
+                                <HorizontalStackLayout Spacing="10">
+                                    <Button
+                                        Text="Pilih file"
+                                        Command="{Binding PilihLampiranCommand}"
+                                        BackgroundColor="{StaticResource Navy}"
+                                        TextColor="White"
+                                        CornerRadius="12"
+                                        HeightRequest="40"
+                                        FontSize="13" />
+                                    <Button
+                                        Text="Hapus"
+                                        Command="{Binding HapusLampiranCommand}"
+                                        IsVisible="{Binding AdaLampiran}"
+                                        BackgroundColor="Transparent"
+                                        TextColor="{StaticResource Navy}"
+                                        FontSize="13" />
+                                    <ActivityIndicator
+                                        IsRunning="{Binding SedangMengunggah}"
+                                        IsVisible="{Binding SedangMengunggah}"
+                                        Color="{StaticResource Navy}"
+                                        VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <Label
+                                    Text="PDF, JPG, atau PNG. Maksimal 10 MB."
+                                    FontSize="11"
+                                    TextColor="{StaticResource Navy}"
+                                    Opacity="0.6" />
+                            </VerticalStackLayout>
                         </controls:SolidCard>
 
                     </VerticalStackLayout>

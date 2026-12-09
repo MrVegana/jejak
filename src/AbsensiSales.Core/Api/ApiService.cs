@@ -38,6 +38,19 @@ public sealed class ApiService : IDisposable
     /// <summary>Jumlah percobaan ulang setelah tantangan JavaScript hosting.</summary>
     private const int MaksPercobaanTantangan = 2;
 
+    /// <summary>
+    /// Jumlah percobaan ulang bila hosting membalas HTML / body kosong (bukan JSON).
+    /// Request yang sampai ke PHP selalu membalas JSON, jadi percobaan ulang
+    /// tidak akan menggandakan aksi di server.
+    /// </summary>
+    private const int MaksPercobaanUlangHtml = 2;
+
+    /// <summary>
+    /// Jeda sebelum mengulang request, memberi waktu proteksi hosting
+    /// mengenali cookie tantangan yang baru dihitung.
+    /// </summary>
+    private static readonly TimeSpan JedaPercobaanUlang = TimeSpan.FromMilliseconds(600);
+
     private readonly HttpClient _http;
     private readonly bool _memilikiHttpClient;
 
@@ -209,6 +222,35 @@ public sealed class ApiService : IDisposable
             ct);
 
     /* ============================================================
+     * WAJAH (token biometrik milik sales sendiri)
+     * ============================================================ */
+
+    /// <summary>
+    /// GET wajah.php — status token wajah akun yang sedang login.
+    /// Server tidak pernah menyimpan foto, hanya token Base64.
+    /// </summary>
+    public Task<ApiResult<WajahStatusData>> GetStatusWajahAsync(CancellationToken ct = default)
+        => KirimAsync<WajahStatusData>(HttpMethod.Get, "wajah.php", null, butuhToken: true, ct);
+
+    /// <summary>POST wajah.php (action=simpan) — simpan token wajah.</summary>
+    public Task<ApiResult<WajahStatusData>> SimpanWajahAsync(string faceData, CancellationToken ct = default)
+        => KirimAsync<WajahStatusData>(
+            HttpMethod.Post,
+            "wajah.php",
+            new WajahSimpanRequest { FaceData = faceData },
+            butuhToken: true,
+            ct);
+
+    /// <summary>POST wajah.php (action=hapus) — hapus token wajah.</summary>
+    public Task<ApiResult<WajahStatusData>> HapusWajahAsync(CancellationToken ct = default)
+        => KirimAsync<WajahStatusData>(
+            HttpMethod.Post,
+            "wajah.php",
+            new WajahHapusRequest(),
+            butuhToken: true,
+            ct);
+
+    /* ============================================================
      * ABSEN / KUNJUNGAN
      * ============================================================ */
 
@@ -220,6 +262,18 @@ public sealed class ApiService : IDisposable
     {
         var permintaan = new { data = Convert.ToBase64String(foto) };
         return KirimAsync<UploadFotoData>(HttpMethod.Post, "upload.php", permintaan, butuhToken: true, ct);
+    }
+
+    /// <summary>
+    /// Unggah lampiran surat izin/cuti (PDF/JPG/PNG, Base64). Server menyimpan
+    /// berkas di folder uploads dan mengembalikan path relatifnya. Path itulah
+    /// yang dikirim ke permohonan.php sebagai "lampiran"; database hanya
+    /// menyimpan path, bukan isi berkas.
+    /// </summary>
+    public Task<ApiResult<UploadLampiranData>> UploadLampiranAsync(byte[] berkas, CancellationToken ct = default)
+    {
+        var permintaan = new { data = Convert.ToBase64String(berkas) };
+        return KirimAsync<UploadLampiranData>(HttpMethod.Post, "upload_lampiran.php", permintaan, butuhToken: true, ct);
     }
 
     public Task<ApiResult<CheckInData>> CheckInAsync(CheckInRequest permintaan, CancellationToken ct = default)
@@ -261,6 +315,29 @@ public sealed class ApiService : IDisposable
             ? ApiResult<KunjunganDto>.Gagal("Kunjungan tidak ditemukan.", "KUNJUNGAN_NOT_FOUND", 404)
             : ApiResult<KunjunganDto>.Berhasil(item, hasil.Pesan, hasil.StatusCode);
     }
+
+    /* ============================================================
+     * PRESENSI (jam clock in / clock out)
+     * ============================================================ */
+
+    /// <summary>
+    /// GET presensi.php — jam clock in/out dan status aktifnya.
+    /// Dipakai aplikasi mobile untuk menentukan jam buka clock in,
+    /// dan aplikasi HR untuk menampilkan pengaturan saat ini.
+    /// </summary>
+    public Task<ApiResult<PengaturanPresensiDto>> GetPengaturanPresensiAsync(CancellationToken ct = default)
+        => KirimAsync<PengaturanPresensiDto>(HttpMethod.Get, "presensi.php", null, butuhToken: true, ct);
+
+    /// <summary>POST presensi.php — simpan jam clock in/out (khusus HR).</summary>
+    public Task<ApiResult<PengaturanPresensiDto>> SimpanPengaturanPresensiAsync(
+        PengaturanPresensiRequest permintaan,
+        CancellationToken ct = default)
+        => KirimAsync<PengaturanPresensiDto>(
+            HttpMethod.Post,
+            "presensi.php",
+            permintaan,
+            butuhToken: true,
+            ct);
 
     /* ============================================================
      * PERMOHONAN (IZIN / CUTI)
@@ -354,6 +431,38 @@ public sealed class ApiService : IDisposable
             butuhToken: true,
             ct);
 
+    /// <summary>Daftar komponen/kolom gaji yang bisa ditambah atau dikurangi HR.</summary>
+    public Task<ApiResult<List<KomponenGajiDto>>> GetKomponenGajiAsync(
+        CancellationToken ct = default)
+        => KirimAsync<List<KomponenGajiDto>>(
+            HttpMethod.Get,
+            "komponen_gaji.php",
+            null,
+            butuhToken: true,
+            ct);
+
+    /// <summary>Tambah/ubah/hapus/aktifkan komponen gaji.</summary>
+    public Task<ApiResult<List<KomponenGajiDto>>> SimpanKomponenGajiAsync(
+        KomponenGajiRequest request,
+        CancellationToken ct = default)
+        => KirimAsync<List<KomponenGajiDto>>(
+            HttpMethod.Post,
+            "komponen_gaji.php",
+            request,
+            butuhToken: true,
+            ct);
+
+    /// <summary>Koreksi qty/nilai satu komponen untuk satu sales (mis. jumlah kunjungan).</summary>
+    public Task<ApiResult<PenggajianData>> KoreksiKomponenGajiAsync(
+        KoreksiKomponenGajiRequest request,
+        CancellationToken ct = default)
+        => KirimAsync<PenggajianData>(
+            HttpMethod.Post,
+            "penggajian.php",
+            request,
+            butuhToken: true,
+            ct);
+
     /* ============================================================
      * INTI: kirim request dan baca response envelope
      * ============================================================ */
@@ -386,6 +495,7 @@ public sealed class ApiService : IDisposable
         try
         {
             var percobaanTantangan = 0;
+            var percobaanUlang = 0;
 
             while (true)
             {
@@ -437,6 +547,10 @@ public sealed class ApiService : IDisposable
 
                     _cookieTantangan = "__test=" + cookie;
                     percobaanTantangan++;
+
+                    // Beri jeda sebentar supaya proteksi hosting sempat mengenali
+                    // cookie sebelum request diulang.
+                    await Task.Delay(JedaPercobaanUlang, ct);
                     continue;
                 }
 
@@ -453,6 +567,13 @@ public sealed class ApiService : IDisposable
 
                 if (string.IsNullOrWhiteSpace(teks))
                 {
+                    if (percobaanUlang < MaksPercobaanUlangHtml)
+                    {
+                        percobaanUlang++;
+                        await Task.Delay(JedaPercobaanUlang, ct);
+                        continue;
+                    }
+
                     return ApiResult<T>.Gagal(
                         $"Server tidak mengirim data (HTTP {status}). Periksa file PHP di hosting.",
                         "RESPONSE_KOSONG",
@@ -466,6 +587,16 @@ public sealed class ApiService : IDisposable
                 }
                 catch (JsonException)
                 {
+                    // Hosting kadang masih membalas halaman HTML pada percobaan
+                    // pertama walau cookie tantangan sudah disimpan. Request yang
+                    // sudah sampai ke PHP selalu JSON, jadi aman diulang.
+                    if (percobaanUlang < MaksPercobaanUlangHtml)
+                    {
+                        percobaanUlang++;
+                        await Task.Delay(JedaPercobaanUlang, ct);
+                        continue;
+                    }
+
                     return ApiResult<T>.Gagal(
                         $"Response bukan JSON (HTTP {status}, {tipeKonten}). " +
                         "Server mengembalikan halaman HTML, biasanya karena file PHP belum " +

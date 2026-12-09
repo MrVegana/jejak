@@ -3,53 +3,30 @@ using Microsoft.Maui.Controls.Shapes;
 namespace AbsensiSales.HR.Controls;
 
 /// <summary>
-/// Kartu melayang (floating) berupa Border dengan sudut membulat
-/// dan bayangan lembut di belakangnya.
-/// Dipakai lewat ControlTemplate (lihat FloatingCardTemplate di Styles.xaml)
-/// agar konten di dalamnya bisa ditulis seperti Border biasa.
+/// Kartu tunggal modern dengan sudut membulat presisi, border tipis,
+/// dan bayangan halus tanpa blok pembungkus ganda di bagian luar.
 /// </summary>
-public class FloatingCard : ContentView
+public class FloatingCard : Border
 {
     public static readonly BindableProperty CornerRadiusProperty =
-        BindableProperty.Create(nameof(CornerRadius), typeof(double), typeof(FloatingCard), 16d);
-
-    public static readonly BindableProperty StrokeProperty =
-        BindableProperty.Create(nameof(Stroke), typeof(Brush), typeof(FloatingCard), null);
-
-    public static readonly BindableProperty StrokeThicknessProperty =
-        BindableProperty.Create(nameof(StrokeThickness), typeof(double), typeof(FloatingCard), 0d);
+        BindableProperty.Create(nameof(CornerRadius), typeof(double), typeof(FloatingCard), 16d, propertyChanged: OnVisualPropertyChanged);
 
     public static readonly BindableProperty ShadowColorProperty =
-        BindableProperty.Create(nameof(ShadowColor), typeof(Color), typeof(FloatingCard), Color.FromArgb("#FFF7DB"));
+        BindableProperty.Create(nameof(ShadowColor), typeof(Color), typeof(FloatingCard), Color.FromArgb("#2B2319"), propertyChanged: OnVisualPropertyChanged);
 
     public static readonly BindableProperty ShadowOpacityProperty =
-        BindableProperty.Create(nameof(ShadowOpacity), typeof(double), typeof(FloatingCard), 0.5d);
+        BindableProperty.Create(nameof(ShadowOpacity), typeof(double), typeof(FloatingCard), 0.06d, propertyChanged: OnVisualPropertyChanged);
 
     public static readonly BindableProperty ShadowRadiusProperty =
-        BindableProperty.Create(nameof(ShadowRadius), typeof(double), typeof(FloatingCard), 12d);
+        BindableProperty.Create(nameof(ShadowRadius), typeof(double), typeof(FloatingCard), 10d, propertyChanged: OnVisualPropertyChanged);
 
     public static readonly BindableProperty ShadowOffsetProperty =
-        BindableProperty.Create(nameof(ShadowOffset), typeof(double), typeof(FloatingCard), 5d);
-
-    private SoftShadowView? _shadow;
-    private Border? _card;
+        BindableProperty.Create(nameof(ShadowOffset), typeof(double), typeof(FloatingCard), 3d, propertyChanged: OnVisualPropertyChanged);
 
     public double CornerRadius
     {
         get => (double)GetValue(CornerRadiusProperty);
         set => SetValue(CornerRadiusProperty, value);
-    }
-
-    public Brush? Stroke
-    {
-        get => (Brush?)GetValue(StrokeProperty);
-        set => SetValue(StrokeProperty, value);
-    }
-
-    public double StrokeThickness
-    {
-        get => (double)GetValue(StrokeThicknessProperty);
-        set => SetValue(StrokeThicknessProperty, value);
     }
 
     public Color ShadowColor
@@ -76,50 +53,40 @@ public class FloatingCard : ContentView
         set => SetValue(ShadowOffsetProperty, value);
     }
 
-    protected override void OnApplyTemplate()
+    public FloatingCard()
     {
-        base.OnApplyTemplate();
-
-        _shadow = GetTemplateChild("PART_Shadow") as SoftShadowView;
-        _card = GetTemplateChild("PART_Card") as Border;
-
-        Sinkron();
+        BackgroundColor = Colors.White;
+        Stroke = Color.FromArgb("#E6DFCE");
+        StrokeThickness = 1;
+        Padding = new Thickness(20);
+        UpdateVisuals();
     }
 
-    protected override void OnPropertyChanged(string? propertyName = null)
+    private static void OnVisualPropertyChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        base.OnPropertyChanged(propertyName);
-
-        if (propertyName is not null)
-            Sinkron();
+        if (bindable is FloatingCard card)
+            card.UpdateVisuals();
     }
 
-    /// <summary>Menyamakan nilai kartu dan bayangan dengan properti kontrol.</summary>
-    private void Sinkron()
+    private void UpdateVisuals()
     {
-        // Ruang bayangan selalu disediakan selama ShadowRadius > 0 agar
-        // layout tidak "melompat" saat bayangan dinyalakan/dimatikan.
-        double pad = ShadowRadius > 0 ? ShadowRadius : 0;
-        double geser = ShadowRadius > 0 ? ShadowOffset : 0;
-
-        if (_shadow is not null)
+        StrokeShape = new RoundRectangle
         {
-            _shadow.IsVisible = pad > 0 && ShadowOpacity > 0;
-            _shadow.CornerRadius = CornerRadius;
-            _shadow.ShadowColor = ShadowColor;
-            _shadow.ShadowOpacity = ShadowOpacity;
-            _shadow.ShadowRadius = ShadowRadius;
-            _shadow.ShadowOffset = ShadowOffset;
+            CornerRadius = new CornerRadius(CornerRadius)
+        };
+
+        if (ShadowOpacity <= 0 || ShadowRadius <= 0)
+        {
+            Shadow = null;
+            return;
         }
 
-        if (_card is null)
-            return;
-
-        _card.Margin = new Thickness(pad, pad, pad, pad + geser * 2);
-        _card.BackgroundColor = BackgroundColor;
-        _card.Padding = Padding;
-        _card.Stroke = Stroke;
-        _card.StrokeThickness = StrokeThickness;
-        _card.StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(CornerRadius) };
+        Shadow = new Shadow
+        {
+            Brush = new SolidColorBrush(ShadowColor),
+            Offset = new Point(0, ShadowOffset),
+            Radius = (float)ShadowRadius,
+            Opacity = (float)Math.Min(ShadowOpacity, 0.12)
+        };
     }
 }

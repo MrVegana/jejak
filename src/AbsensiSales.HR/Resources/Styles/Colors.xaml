@@ -4,24 +4,24 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!-- Palet "Jejak Sales" versi DESKTOP HR: kanvas krem hangat,
-         aksen kuning pastel, semua warna solid (tanpa gradient).
-         Semua nilai di sini dipakai ulang lewat StaticResource. -->
+         aksen kuning pastel, semua warna solid (tanpa gradient). -->
 
     <!-- Kanvas & permukaan -->
     <Color x:Key="Background">#F9F6EE</Color>
     <Color x:Key="Surface">#FFFFFF</Color>
-    <Color x:Key="SurfaceAlt">#FFFDF7</Color>
-    <Color x:Key="Border">#EFE9DC</Color>
-    <Color x:Key="BorderSoft">#FFF3C9</Color>
+    <Color x:Key="SurfaceAlt">#F5F1E6</Color>
+    <Color x:Key="Border">#E6DFCE</Color>
+    <Color x:Key="BorderSoft">#EFE8D5</Color>
+    <Color x:Key="BorderStrong">#D1D5DB</Color>
 
     <!-- Aksen utama: kuning pastel -->
     <Color x:Key="Primary">#F3D152</Color>
     <Color x:Key="PrimaryBright">#FED766</Color>
-    <Color x:Key="PrimarySoft">#FEF08A</Color>
+    <Color x:Key="PrimarySoft">#FEF3C7</Color>
     <Color x:Key="PrimaryDark">#8A5A00</Color>
-    <Color x:Key="OnPrimary">#594100</Color>
+    <Color x:Key="OnPrimary">#3D2C00</Color>
 
-    <!-- Aksen pendukung (untuk chart / highlight) -->
+    <!-- Aksen pendukung -->
     <Color x:Key="Yellow">#FED766</Color>
     <Color x:Key="YellowDark">#E8C33F</Color>
     <Color x:Key="Peach">#FBA87E</Color>
@@ -31,22 +31,31 @@
 
     <!-- Netral gelap & teks -->
     <Color x:Key="Navy">#2B2319</Color>
-    <Color x:Key="NavySoft">#F1EADB</Color>
+    <Color x:Key="NavySoft">#EFEADF</Color>
     <Color x:Key="TextPrimary">#2B2319</Color>
-    <Color x:Key="TextSecondary">#8C8275</Color>
+    <Color x:Key="TextSecondary">#7A7063</Color>
+    <Color x:Key="TextMuted">#9CA3AF</Color>
+    <Color x:Key="TextBody">#374151</Color>
     <Color x:Key="TextOnNavy">#F3ECDD</Color>
 
-    <!-- Bayangan floating: kuning pastel super muda, nyaris putih -->
-    <Color x:Key="ShadowColor">#FFF7DB</Color>
+    <!-- Bayangan natural hangat (mencegah warna kuning meluber keluar kartu/tombol) -->
+    <Color x:Key="ShadowColor">#2B2319</Color>
 
     <!-- Status -->
-    <Color x:Key="Success">#3F9160</Color>
-    <Color x:Key="SuccessBg">#E9F6E6</Color>
-    <Color x:Key="Warning">#B07C00</Color>
+    <Color x:Key="Success">#2E7D4F</Color>
+    <Color x:Key="SuccessBg">#E6F5EC</Color>
+    <Color x:Key="Warning">#A66E00</Color>
     <Color x:Key="WarningBg">#FFF3C9</Color>
     <Color x:Key="Danger">#C6402F</Color>
     <Color x:Key="DangerBg">#FDECEA</Color>
-    <Color x:Key="InfoBg">#FFF7D6</Color>
+    <Color x:Key="InfoBg">#FFF6D6</Color>
+
+    <!-- Avatar inisial -->
+    <Color x:Key="AvatarBackground">#FDE68A</Color>
+    <Color x:Key="AvatarText">#92400E</Color>
+
+    <!-- Tombol keluar -->
+    <Color x:Key="LogoutBackground">#C6402F</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>
@@ -56,4 +65,30 @@
     <SolidColorBrush x:Key="YellowBrush" Color="{StaticResource Yellow}" />
     <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource Background}" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource Surface}" />
+
+    <!-- Gradasi pastel untuk kartu KPI -->
+    <LinearGradientBrush x:Key="KpiPrimaryGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FDF6EC" Offset="0.0" />
+        <GradientStop Color="#F8E8D0" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="KpiSuccessGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#EEF8F1" Offset="0.0" />
+        <GradientStop Color="#D9F0E1" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="KpiWarningGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FEF9E7" Offset="0.0" />
+        <GradientStop Color="#FCEFBE" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="KpiInfoGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#F7F6F2" Offset="0.0" />
+        <GradientStop Color="#ECEAE2" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="KpiDangerGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FEF2F2" Offset="0.0" />
+        <GradientStop Color="#FDE2E2" Offset="1.0" />
+    </LinearGradientBrush>
 </ResourceDictionary>

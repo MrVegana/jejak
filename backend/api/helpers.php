@@ -141,6 +141,29 @@ function kolomTabel(PDO $pdo, string $tabel): array
     return $cache[$tabel] = $kolom;
 }
 
+/** Apakah sebuah tabel sudah ada (dipakai untuk fitur yang butuh migrasi). */
+function tabelAda(PDO $pdo, string $tabel): bool
+{
+    static $cache = [];
+    if (isset($cache[$tabel])) {
+        return $cache[$tabel];
+    }
+
+    // Jangan memakai "SHOW TABLES LIKE ?" — MariaDB tidak mengizinkan
+    // parameter marker pada perintah SHOW, sehingga muncul SQL 1064.
+    // Ambil daftar tabel lalu bandingkan langsung (tanpa wildcard LIKE).
+    $stmt = $pdo->query('SHOW TABLES');
+    $ada = false;
+    foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $nama) {
+        if (strcasecmp((string)$nama, $tabel) === 0) {
+            $ada = true;
+            break;
+        }
+    }
+
+    return $cache[$tabel] = $ada;
+}
+
 /** Jarak dua koordinat dalam meter (haversine). */
 function hitungJarakMeter(float $lat1, float $lon1, float $lat2, float $lon2): float
 {

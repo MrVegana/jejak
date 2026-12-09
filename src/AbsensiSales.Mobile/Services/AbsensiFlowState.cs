@@ -21,7 +21,6 @@ public class AbsensiFlowState
     public string Catatan { get; set; } = string.Empty;
 
     public double SkorWajah { get; set; }
-    public bool WajahSimulasi { get; set; }
     public string WaktuVerifikasiWajah { get; set; } = string.Empty;
 
     public byte[]? FotoBukti { get; set; }
@@ -29,13 +28,16 @@ public class AbsensiFlowState
 
     public int KunjunganId { get; set; }
 
+    /// <summary>Nomor absensi/kunjungan hari ini (1-8) untuk kunjungan yang sedang berjalan.</summary>
+    public int NomorAbsensi { get; set; }
+
     public void Reset()
     {
+        NomorAbsensi = 0;
         TokoTerpilih = null;
         TujuanKunjungan = string.Empty;
         Catatan = string.Empty;
         SkorWajah = 0;
-        WajahSimulasi = false;
         WaktuVerifikasiWajah = string.Empty;
         FotoBukti = null;
         WaktuFoto = string.Empty;

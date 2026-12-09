@@ -1,5 +1,6 @@
 ﻿using AbsensiSales.Core.Api;
 using AbsensiSales.Core.Services;
+using AbsensiSales.HR.Services;
 using AbsensiSales.HR.ViewModels;
 using AbsensiSales.HR.Views;
 using Microsoft.Extensions.Logging;
@@ -10,6 +11,17 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+        // Catat setiap exception yang tidak tertangani ke crash.log sebelum
+        // proses berhenti, supaya penyebab "program tiba-tiba tertutup" terlihat.
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            CrashLog.Catat("AppDomain.UnhandledException", e.ExceptionObject as Exception);
+
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            CrashLog.Catat("TaskScheduler.UnobservedTaskException", e.Exception);
+            e.SetObserved();
+        };
+
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
@@ -43,6 +55,7 @@ public static class MauiProgram
         builder.Services.AddTransient<HrPerizinanViewModel>();
         builder.Services.AddTransient<MasterDataViewModel>();
         builder.Services.AddTransient<PayrollViewModel>();
+        builder.Services.AddTransient<PengaturanPresensiViewModel>();
 
         // Views
         builder.Services.AddTransient<HrLoginPage>();
@@ -55,6 +68,7 @@ public static class MauiProgram
         builder.Services.AddTransient<HrPerizinanPage>();
         builder.Services.AddTransient<MasterDataPage>();
         builder.Services.AddTransient<PayrollPage>();
+        builder.Services.AddTransient<PengaturanPresensiPage>();
 
         return builder.Build();
     }

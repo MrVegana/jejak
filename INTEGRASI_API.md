@@ -25,17 +25,23 @@ backend/
 │   ├── toko.php         # daftar toko + CRUD toko (khusus HR)
 │   ├── absen.php        # check-in / check-out
 │   ├── upload.php       # unggah foto bukti kunjungan (Base64 → file)
+│   ├── wajah.php        # token wajah milik sales sendiri (GET/POST)
 │   ├── kunjungan.php    # riwayat kunjungan
+│   ├── presensi.php     # jam clock in/out (HR mengatur, mobile membaca)
 │   ├── permohonan.php   # izin / cuti + approve/reject HR
 │   ├── laporan.php      # laporan HR
 │   ├── sales.php        # daftar & kelola sales (khusus HR)
 │   ├── penggajian.php   # rekap & proses gaji (khusus HR)
+│   ├── komponen_gaji.php # kelola komponen/kolom gaji (khusus HR)
 │   └── uploads/         # foto bukti kunjungan (harus writable)
 └── database/
     ├── 01_schema.sql             # ← import ini di phpMyAdmin
     ├── 02_optional_columns.sql   # opsional (lihat bagian 9)
     ├── 03_seed_demo.sql          # opsional: toko + akun demo
-    └── 04_kolom_admin_hr.sql     # opsional: kolom tambahan panel HR
+    ├── 04_kolom_admin_hr.sql     # opsional: kolom tambahan panel HR
+    ├── 07_kolom_wajah.sql        # kolom face_updated_at (token wajah)
+    ├── 08_komponen_gaji_fleksibel.sql # payroll komponen fleksibel
+    └── 09_pengaturan_presensi.sql     # jam clock in/out (diatur HR)
 ```
 
 ### Aplikasi MAUI
@@ -321,8 +327,10 @@ masalah jaringan, jadi aman dipanggil dari UI.
 | GET | `laporan.php` | ya (HR) | `jenis=kunjungan|permohonan|sales` |
 | GET | `sales.php` | ya (HR) | `?q=` cari; daftar sales + akunnya |
 | POST | `sales.php` | ya (HR) | `action=create|update|delete` — kelola akun sales |
-| GET | `penggajian.php` | ya (HR) | `?periode=YYYY-MM` → rekap gaji terhitung |
-| POST | `penggajian.php` | ya (HR) | `action=process` → simpan rekap gaji |
+| GET | `penggajian.php` | ya (HR) | `?periode=YYYY-MM` → rekap gaji terhitung (komponen dinamis + `rincian`) |
+| POST | `penggajian.php` | ya (HR) | `action=process` simpan rekap; `action=update_item` koreksi qty/nilai satu komponen |
+| GET | `komponen_gaji.php` | ya (HR) | Daftar komponen gaji (kolom payroll) |
+| POST | `komponen_gaji.php` | ya (HR) | `action=create|update|delete|toggle` — kelola komponen gaji |
 
 Bentuk response selalu sama:
 
@@ -339,7 +347,6 @@ Kode error yang sering muncul:
 | `TOKEN_INVALID` | Token salah / kedaluwarsa (24 jam) |
 | `INVALID_CREDENTIALS` | Email/username atau password salah |
 | `DATA_DUPLICATE` | Email / nomor_sales / nomor_telepon sudah dipakai |
-| `ALREADY_CHECKED_IN` | Sudah check-in ke toko itu dan belum check-out |
 | `OUTSIDE` (pesan) | Check-in tetap tersimpan tapi lokasi di luar radius |
 | `MISSING_PHOTO` / `INVALID_IMAGE` | Body upload kosong atau bukan gambar valid |
 | `PHOTO_TOO_LARGE` | Foto melebihi 5 MB |
@@ -433,7 +440,7 @@ Login mengirim `POST login.php`. Kalau berhasil, token disimpan di
 | Laporan & detail kunjungan | `laporan.php`, `kunjungan.php?id_kunjungan=` |
 | Perizinan / approval | `permohonan.php` (GET + POST approve/reject) |
 | Data master | `sales.php`, `toko.php` (GET + POST) |
-| Payroll | `penggajian.php` (GET + POST `process`) |
+| Payroll | `penggajian.php` (GET + POST `process` / `update_item`), `komponen_gaji.php` |
 | Logout | `logout.php` |
 
 ### 10c. Mengelola akun sales dari HR
@@ -451,22 +458,85 @@ Data Master → Toko memakai `toko.php` dengan pola yang sama
 (`action=create|update|delete`). Menghapus toko juga menghapus kunjungan
 yang tercatat di toko itu.
 
-### 10d. Payroll
+### 10d. Payroll (komponen gaji fleksibel)
 
-`penggajian.php` menghitung gaji dari:
+Payroll tidak lagi memakai dua angka tetap. Setiap baris di
+`tbl_komponen_gaji` menjadi **satu kolom** di tabel payroll, dan HR bisa
+menambah, mengubah, menonaktifkan, atau menghapus komponen dari aplikasi.
 
-- `tbl_pengaturan_gaji` (gaji pokok + insentif per kunjungan),
-- kunjungan berstatus `Valid` pada periode tersebut,
-- izin/cuti berstatus `Approved` sebagai potongan.
+Komponen bawaan hasil migrasi `08_komponen_gaji_fleksibel.sql`:
 
-Nilai acuan: **22 hari kerja** dan **176 target kunjungan per bulan**.
-Tombol **Setujui & simpan rekap** memanggil `POST penggajian.php`
-`{action:"process"}`, yang menulis ke `tbl_penggajian`. Slip PDF memakai
-nominal asli dari response API.
+| Kode | Nama | Jenis | Tipe | Nilai | Sumber |
+|---|---|---|---|---|---|
+| `gaji_pokok` | Gaji pokok | Pendapatan | `Nominal` | 1.000.000 | Manual |
+| `uang_ongkos` | Uang ongkos | Pendapatan | `Per_hari` | 60.000 | Hari_hadir |
+| `insentif_kunjungan` | Insentif kunjungan | Pendapatan | `Per_kunjungan` | 20.000 | Kunjungan_valid |
+| `potongan_izin` | Potongan izin / cuti | Potongan | `Potongan_izin` | 0 | Izin |
 
-> Kalau `tbl_pengaturan_gaji` masih kosong, halaman payroll akan
-> menampilkan pesan `PENGATURAN_GAJI_KOSONG`. Isi minimal satu baris
-> pengaturan gaji lebih dulu.
+Pada seed bawaan, `insentif_kunjungan` bisa dikoreksi HR
+(`bisa_diedit = true`); `gaji_pokok`, `uang_ongkos`, dan `potongan_izin`
+dikunci (`bisa_diedit = false`) karena dihitung otomatis.
+
+Arti tiap kolom komponen:
+
+- **Jenis** — `Pendapatan` (menambah gaji) atau `Potongan` (mengurangi gaji).
+- **Tipe** — cara nilai dihitung:
+  - `Nominal` — nilai tetap per bulan.
+  - `Per_hari` — nilai × jumlah hari hadir.
+  - `Per_kunjungan` — nilai × jumlah kunjungan valid.
+  - `Persen_gaji_pokok` — persen × gaji pokok.
+  - `Potongan_izin` — (gaji pokok ÷ 22) × jumlah hari izin.
+- **Sumber** — data pengali qty:
+  - `Manual` — qty = 1 (nilai tetap).
+  - `Hari_hadir` — jumlah hari dengan check-in pertama (distinct tanggal, status `Valid`).
+  - `Kunjungan_valid` — jumlah kunjungan berstatus `Valid`.
+  - `Izin` — jumlah hari izin/cuti `Approved` yang beririsan dengan periode.
+- **Bisa diedit** — bila `true`, HR boleh mengoreksi qty komponen per sales.
+- **Periode berlaku** — opsional; komponen hanya dipakai mulai periode itu.
+
+Alur perhitungan `GET penggajian.php?periode=YYYY-MM`:
+
+1. Ambil komponen aktif yang berlaku pada periode (kode sama → versi terbaru).
+2. Hitung `hari_hadir` = `COUNT(DISTINCT DATE(waktu_checkin))` kunjungan `Valid`.
+3. Hitung kunjungan valid dan hari izin `Approved` per sales.
+4. Untuk setiap komponen, hitung `qty × nilai_satuan`, terapkan override HR bila ada.
+5. `total_pendapatan` = jumlah komponen `Pendapatan`; `total_potongan` = jumlah
+   komponen `Potongan`; `total_gaji = max(0, total_pendapatan − total_potongan)`.
+
+Response berisi `komponen[]` (definisi kolom) dan `items[]`; setiap item punya
+`rincian[]` berisi `kode, nama, jenis, tipe, qty, satuan, nilai_satuan,
+subtotal, bisa_diedit, diedit, keterangan`. Field ringkasan yang tersedia:
+`hari_kerja`, `hari_hadir`, `kunjungan_valid`, `jumlah_izin`, `gaji_pokok`,
+`total_uang_ongkos`, `total_insentif`, `total_pendapatan`, `total_potongan`,
+`total_gaji`.
+
+**Mengelola komponen** — `komponen_gaji.php`:
+
+- `GET` → daftar semua komponen (aktif & nonaktif).
+- `POST {action:"create"|"update"|"delete"|"toggle"}` dengan field `kode`,
+  `nama`, `jenis`, `tipe`, `nilai`, `sumber`, `bisa_diedit`, `urutan`,
+  `aktif`, `keterangan`, `periode_berlaku`. `update/delete/toggle` wajib
+  `id_komponen`. Kode harus unik (`^[a-z0-9_]{2,50}$`).
+
+**Koreksi qty per sales** — `POST penggajian.php`:
+
+```json
+{ "action": "update_item", "periode": "2026-11", "id_sales": 3,
+  "id_komponen": 3, "qty": 35, "keterangan": "Dikoreksi HR" }
+```
+
+- Hanya berlaku untuk komponen `bisa_diedit = true`.
+- Kirim `qty`/`nilai_satuan` `null` untuk menghapus koreksi (kembali otomatis).
+- Koreksi disimpan di `tbl_penggajian_override` dan langsung memengaruhi rekap.
+
+**Menyimpan rekap** — `POST penggajian.php {action:"process", periode}` menulis
+ringkasan ke `tbl_penggajian` dan snapshot rincian ke `tbl_penggajian_detail`.
+Slip & rekap PDF memakai `rincian` dari response API.
+
+> Kalau `tbl_komponen_gaji` belum ada (migrasi 08 belum dijalankan), endpoint
+> memakai fallback `tbl_pengaturan_gaji` (gaji pokok + insentif per kunjungan).
+> Kalau keduanya kosong, muncul `PENGATURAN_GAJI_KOSONG`. Jalankan
+> `backend/database/08_komponen_gaji_fleksibel.sql` untuk fitur penuh.
 
 ### 10e. Bukti kunjungan di halaman detail
 
@@ -537,11 +607,35 @@ yang diterima: JPEG, PNG, WEBP, maksimal 5 MB.
 
 ### 11d. Verifikasi wajah
 
-Verifikasi wajah tetap berjalan lokal memakai model SFace + foto referensi di
-folder `reference_faces/`. Kalau model atau foto referensi belum tersedia,
-`FaceVerificationService` memakai **mode simulasi** (dianggap cocok dengan skor
-tinggi). Ini bukan data dummy dari database, tetapi perlu diperhatikan saat
-sidang/demo: tanpa model, verifikasi tidak benar-benar membandingkan wajah.
+Verifikasi wajah berjalan **sepenuhnya di perangkat** memakai dua model ONNX:
+
+- `version-RFB-320.onnx` (UltraFace) untuk mendeteksi wajah;
+- `face_recognition_sface_2021dec.onnx` (SFace) untuk mengubah wajah menjadi
+  embedding 128 nilai float32.
+
+Foto wajah **tidak pernah** dikirim atau disimpan. Yang disimpan hanya token
+Base64 hasil embedding di `tbl_sales.face_data`, lewat endpoint `wajah.php`.
+
+Pencocokan memakai cosine similarity dengan ambang batas di
+`src/AbsensiSales.Core/Services/FaceScore.cs` (saat ini `0.363`):
+
+| Perbandingan | Skor | Keputusan |
+|---|---|---|
+| Orang sama, foto berbeda | 0,65 – 0,95 | cocok |
+| Orang berbeda | 0,27 – 0,32 | tidak cocok |
+
+**Tidak ada mode simulasi.** Tanpa model, halaman verifikasi menampilkan
+"Model wajah belum tersedia" dan tidak pernah meloloskan absensi. Ini
+disengaja supaya saat demo tidak ada kunjungan yang tercatat dengan skor palsu.
+
+Endpoint terkait (perlu login Sales):
+
+- `GET wajah.php` → `{ terdaftar, face_data, diperbarui }`
+- `POST wajah.php { "action": "simpan", "face_data": "<684 karakter Base64>" }`
+- `POST wajah.php { "action": "hapus" }`
+
+Jalankan `backend/database/07_kolom_wajah.sql` sekali untuk menambah kolom
+`face_updated_at`.
 
 ---
 

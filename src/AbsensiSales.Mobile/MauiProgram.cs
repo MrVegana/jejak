@@ -20,6 +20,9 @@ public static class MauiProgram
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                fonts.AddFont("Inter-Regular.ttf", "Inter");
+                fonts.AddFont("Inter-SemiBold.ttf", "InterSemiBold");
+                fonts.AddFont("Inter-Bold.ttf", "InterBold");
             });
 
 #if DEBUG
@@ -35,6 +38,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<GpsService>();
         builder.Services.AddSingleton<FaceService>();
         builder.Services.AddSingleton<NotificationService>();
+        builder.Services.AddSingleton<PresensiStateService>();
 
         // Shell (di-inject agar bisa lewat DI)
         builder.Services.AddSingleton<AppShell>();
@@ -45,11 +49,13 @@ public static class MauiProgram
         builder.Services.AddTransient<AbsensiPertamaViewModel>();
         builder.Services.AddTransient<PengisianTokoViewModel>();
         builder.Services.AddTransient<VerifikasiWajahViewModel>();
+        builder.Services.AddTransient<DaftarWajahViewModel>();
         builder.Services.AddTransient<FotoTokoViewModel>();
         builder.Services.AddTransient<VerifikasiDataViewModel>();
         builder.Services.AddTransient<LaporanViewModel>();
         builder.Services.AddTransient<PengajuanIzinViewModel>();
         builder.Services.AddTransient<StatusPermohonanViewModel>();
+        builder.Services.AddTransient<ProfilViewModel>();
 
         // Views
         builder.Services.AddTransient<LoginPage>();
@@ -57,11 +63,13 @@ public static class MauiProgram
         builder.Services.AddTransient<AbsensiPertamaPage>();
         builder.Services.AddTransient<PengisianTokoPage>();
         builder.Services.AddTransient<VerifikasiWajahPage>();
+        builder.Services.AddTransient<DaftarWajahPage>();
         builder.Services.AddTransient<FotoTokoPage>();
         builder.Services.AddTransient<VerifikasiDataPage>();
         builder.Services.AddTransient<LaporanPage>();
         builder.Services.AddTransient<PengajuanIzinPage>();
         builder.Services.AddTransient<StatusPermohonanPage>();
+        builder.Services.AddTransient<ProfilPage>();
 
         return builder.Build();
     }

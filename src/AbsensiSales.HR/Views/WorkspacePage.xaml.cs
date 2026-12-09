@@ -41,11 +41,10 @@ public partial class WorkspacePage : ContentPage
         var nama = string.IsNullOrWhiteSpace(_session.NamaPengguna)
             ? "-"
             : _session.NamaPengguna;
-        LabelNamaPengguna.Text = nama;
-        LabelNamaAkun.Text = nama;
-        LabelEmailAkun.Text = string.IsNullOrWhiteSpace(_session.EmailPengguna)
-            ? "-"
-            : _session.EmailPengguna;
+        var peran = string.IsNullOrWhiteSpace(_session.RolePengguna)
+            ? "Admin/HRD"
+            : _session.RolePengguna;
+        LabelNamaPengguna.Text = $"{nama} - {peran}";
 
         if (ContentFrame.Content is null)
             BukaDashboard();
@@ -99,6 +98,9 @@ public partial class WorkspacePage : ContentPage
             case ViewModels.PayrollViewModel payvm:
                 _ = payvm.MuatAsync();
                 break;
+            case ViewModels.PengaturanPresensiViewModel presensivm:
+                _ = presensivm.MuatAsync();
+                break;
         }
     }
 
@@ -150,6 +152,13 @@ public partial class WorkspacePage : ContentPage
         OnNavigated(typeof(PayrollPage), null);
     }
 
+    private void MenuPresensi_Tapped(object? sender, TappedEventArgs e)
+    {
+        LabelBreadcrumb.Text = "Kepegawaian / Pengaturan jam presensi";
+        SorotMenu(ItemPresensi);
+        OnNavigated(typeof(PengaturanPresensiPage), null);
+    }
+
     private async void Logout_Tapped(object? sender, TappedEventArgs e)
     {
         try
@@ -167,24 +176,22 @@ public partial class WorkspacePage : ContentPage
         await Shell.Current.GoToAsync("//login");
     }
 
-    /// <summary>Menandai item menu yang aktif dengan kuning pastel + glow lembut.</summary>
+    /// <summary>Menandai item menu yang aktif dengan pill kuning solid bersih.</summary>
     private void SorotMenu(FloatingCard aktif)
     {
         var warna = Application.Current!.Resources;
 
-        Color latarAktif = (Color)warna["PrimaryBright"];
-        Color glowAktif = (Color)warna["ShadowColor"];
+        Color latarAktif = (Color)warna["Primary"];
         Color teksAktif = (Color)warna["OnPrimary"];
         Color ikonNormal = (Color)warna["TextSecondary"];
         Color teksNormal = (Color)warna["TextPrimary"];
 
-        foreach (var item in new FloatingCard[] { ItemDashboard, ItemAbsensi, ItemLaporan, ItemApproval, ItemMaster, ItemPayroll })
+        foreach (var item in new FloatingCard[] { ItemDashboard, ItemAbsensi, ItemLaporan, ItemApproval, ItemMaster, ItemPayroll, ItemPresensi })
         {
             bool dipilih = ReferenceEquals(item, aktif);
 
             item.BackgroundColor = dipilih ? latarAktif : Colors.Transparent;
-            item.ShadowColor = glowAktif;
-            item.ShadowOpacity = dipilih ? 0.65 : 0;
+            item.ShadowOpacity = 0;
 
             if (item.Content is HorizontalStackLayout baris && baris.Children.Count >= 2)
             {

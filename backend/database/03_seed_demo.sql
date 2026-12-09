@@ -68,11 +68,14 @@ WHERE @jumlah_toko = 0;
 
 -- ------------------------------------------------------------
 -- Pengaturan gaji awal
+-- Gaji pokok Rp1.000.000 dan insentif kunjungan Rp20.000.
+-- Uang ongkos Rp60.000/hari diatur lewat tbl_komponen_gaji
+-- (lihat 08_komponen_gaji_fleksibel.sql).
 -- ------------------------------------------------------------
 SET @jumlah_pengaturan = (SELECT COUNT(*) FROM tbl_pengaturan_gaji);
 
 INSERT INTO tbl_pengaturan_gaji (gaji_pokok, insentif_per_kunjungan, periode_berlaku)
-SELECT 4500000.00, 25000.00, '2026-01-01'
+SELECT 1000000.00, 20000.00, '2026-01-01'
 FROM DUAL
 WHERE @jumlah_pengaturan = 0;
 
