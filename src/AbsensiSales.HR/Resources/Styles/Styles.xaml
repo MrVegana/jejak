@@ -4,18 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:AbsensiSales.HR.Controls">
 
-    <!-- Gaya DESKTOP HR: kartu bersih di atas kanvas hangat,
-         sudut membulat, garis tipis netral, bayangan abu-abu sangat halus. -->
-
-    <ControlTemplate x:Key="FloatingCardTemplate">
-        <Grid>
-            <controls:SoftShadowView x:Name="PART_Shadow" />
-            <Border x:Name="PART_Card">
-                <ContentPresenter />
-            </Border>
-        </Grid>
-    </ControlTemplate>
-
     <Style TargetType="Page" ApplyToDerivedTypes="True">
         <Setter Property="BackgroundColor" Value="{StaticResource Background}" />
     </Style>
@@ -32,13 +20,13 @@
 
     <Style x:Key="PageTitle" TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
-        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontSize" Value="26" />
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
     </Style>
 
     <Style x:Key="PageSubtitle" TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="13.5" />
         <Setter Property="FontFamily" Value="OpenSansRegular" />
     </Style>
 
@@ -76,7 +64,6 @@
         <Setter Property="HorizontalOptions" Value="End" />
     </Style>
 
-    <!-- Kartu KPI bergradasi pastel -->
     <Style x:Key="KpiCard" TargetType="Border">
         <Setter Property="Stroke" Value="{StaticResource Border}" />
         <Setter Property="StrokeThickness" Value="1" />
@@ -84,77 +71,72 @@
         <Setter Property="Padding" Value="16" />
     </Style>
 
-    <!-- Kartu utama di dalam halaman -->
+    <!-- Kartu tunggal utama di dalam halaman -->
     <Style x:Key="Card" TargetType="controls:FloatingCard">
-        <Setter Property="ControlTemplate" Value="{StaticResource FloatingCardTemplate}" />
-        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="Stroke" Value="{StaticResource Border}" />
-        <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="20" />
-        <Setter Property="ShadowColor" Value="{StaticResource ShadowColor}" />
-        <Setter Property="ShadowOpacity" Value="0.15" />
-        <Setter Property="ShadowRadius" Value="8" />
-        <Setter Property="ShadowOffset" Value="2" />
-    </Style>
-
-    <!-- Kartu angka (statistik) -->
-    <Style x:Key="StatCard" TargetType="controls:FloatingCard">
-        <Setter Property="ControlTemplate" Value="{StaticResource FloatingCardTemplate}" />
-        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="Stroke" Value="{StaticResource Border}" />
-        <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="16" />
-        <Setter Property="ShadowColor" Value="{StaticResource ShadowColor}" />
-        <Setter Property="ShadowOpacity" Value="0.15" />
-        <Setter Property="ShadowRadius" Value="8" />
-        <Setter Property="ShadowOffset" Value="2" />
-    </Style>
-
-    <!-- Panel besar: sidebar & top bar -->
-    <Style x:Key="SidebarCard" TargetType="controls:FloatingCard">
-        <Setter Property="ControlTemplate" Value="{StaticResource FloatingCardTemplate}" />
         <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
         <Setter Property="Stroke" Value="{StaticResource Border}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="CornerRadius" Value="16" />
-        <Setter Property="Padding" Value="16,18" />
+        <Setter Property="Padding" Value="22" />
         <Setter Property="ShadowColor" Value="{StaticResource ShadowColor}" />
-        <Setter Property="ShadowOpacity" Value="0.15" />
-        <Setter Property="ShadowRadius" Value="8" />
-        <Setter Property="ShadowOffset" Value="2" />
+        <Setter Property="ShadowOpacity" Value="0.06" />
+        <Setter Property="ShadowRadius" Value="10" />
+        <Setter Property="ShadowOffset" Value="3" />
     </Style>
 
-    <Style x:Key="TopBarCard" TargetType="controls:FloatingCard">
-        <Setter Property="ControlTemplate" Value="{StaticResource FloatingCardTemplate}" />
+    <!-- Kartu angka kecil (statistik) -->
+    <Style x:Key="StatCard" TargetType="controls:FloatingCard">
         <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
         <Setter Property="Stroke" Value="{StaticResource Border}" />
         <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="20,10" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="20,18" />
         <Setter Property="ShadowColor" Value="{StaticResource ShadowColor}" />
-        <Setter Property="ShadowOpacity" Value="0.15" />
+        <Setter Property="ShadowOpacity" Value="0.06" />
+        <Setter Property="ShadowRadius" Value="10" />
+        <Setter Property="ShadowOffset" Value="3" />
+    </Style>
+
+    <!-- Panel sidebar & top bar -->
+    <Style x:Key="SidebarCard" TargetType="controls:FloatingCard">
+        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
+        <Setter Property="Stroke" Value="{StaticResource Border}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="Padding" Value="16,20" />
+        <Setter Property="ShadowColor" Value="{StaticResource ShadowColor}" />
+        <Setter Property="ShadowOpacity" Value="0.06" />
+        <Setter Property="ShadowRadius" Value="12" />
+        <Setter Property="ShadowOffset" Value="3" />
+    </Style>
+
+    <Style x:Key="TopBarCard" TargetType="controls:FloatingCard">
+        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
+        <Setter Property="Stroke" Value="{StaticResource Border}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="20,12" />
+        <Setter Property="ShadowColor" Value="{StaticResource ShadowColor}" />
+        <Setter Property="ShadowOpacity" Value="0.05" />
         <Setter Property="ShadowRadius" Value="8" />
         <Setter Property="ShadowOffset" Value="2" />
     </Style>
 
-    <!-- Item menu sidebar -->
+    <!-- Item menu sidebar bersih tanpa bayangan kuning meluber -->
     <Style x:Key="MenuItem" TargetType="controls:FloatingCard">
-        <Setter Property="ControlTemplate" Value="{StaticResource FloatingCardTemplate}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14,11" />
+        <Setter Property="ShadowOpacity" Value="0" />
         <Setter Property="ShadowRadius" Value="0" />
         <Setter Property="ShadowOffset" Value="0" />
-        <Setter Property="ShadowOpacity" Value="0" />
     </Style>
 
     <Style x:Key="MenuItemActive" TargetType="controls:FloatingCard" BasedOn="{StaticResource MenuItem}">
-        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
-        <Setter Property="ShadowRadius" Value="0" />
-        <Setter Property="ShadowOffset" Value="0" />
-        <Setter Property="ShadowOpacity" Value="0" />
+        <Setter Property="BackgroundColor" Value="{StaticResource PrimaryBright}" />
+        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+        <Setter Property="StrokeThickness" Value="1" />
     </Style>
 
     <Style x:Key="MenuIcon" TargetType="Label">
@@ -169,8 +151,8 @@
     <Style x:Key="StatIconBubble" TargetType="Border">
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="StrokeShape" Value="RoundRectangle 10" />
-        <Setter Property="WidthRequest" Value="34" />
-        <Setter Property="HeightRequest" Value="34" />
+        <Setter Property="WidthRequest" Value="36" />
+        <Setter Property="HeightRequest" Value="36" />
         <Setter Property="VerticalOptions" Value="Start" />
     </Style>
 
@@ -182,8 +164,8 @@
     </Style>
 
     <Style x:Key="StatusDot" TargetType="Border">
-        <Setter Property="WidthRequest" Value="8" />
-        <Setter Property="HeightRequest" Value="8" />
+        <Setter Property="WidthRequest" Value="7" />
+        <Setter Property="HeightRequest" Value="7" />
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="StrokeShape" Value="RoundRectangle 4" />
         <Setter Property="VerticalOptions" Value="Center" />
@@ -199,34 +181,35 @@
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
-    <!-- Kartu putih polos untuk membungkus Entry (tanpa bayangan) -->
+    <!-- Kartu putih polos untuk membungkus Entry -->
     <Style x:Key="InputCard" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
         <Setter Property="Stroke" Value="{StaticResource Border}" />
         <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
-        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="Padding" Value="14,0" />
     </Style>
 
     <Style x:Key="PrimaryButton" TargetType="Button">
         <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
         <Setter Property="TextColor" Value="{StaticResource OnPrimary}" />
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="CornerRadius" Value="12" />
         <Setter Property="HeightRequest" Value="42" />
         <Setter Property="Padding" Value="18,0" />
     </Style>
 
     <Style x:Key="SecondaryButton" TargetType="Button">
         <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="TextColor" Value="{StaticResource TextBody}" />
-        <Setter Property="BorderColor" Value="{StaticResource BorderStrong}" />
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="BorderColor" Value="{StaticResource Border}" />
         <Setter Property="BorderWidth" Value="1" />
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="HeightRequest" Value="42" />
+        <Setter Property="Padding" Value="18,0" />
     </Style>
 
     <Style x:Key="GhostButton" TargetType="Button">
@@ -256,10 +239,13 @@
     <Style x:Key="ApproveButton" TargetType="Button">
         <Setter Property="BackgroundColor" Value="{StaticResource SuccessBg}" />
         <Setter Property="TextColor" Value="{StaticResource Success}" />
+        <Setter Property="BorderColor" Value="{StaticResource Mint}" />
+        <Setter Property="BorderWidth" Value="1" />
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="HeightRequest" Value="34" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="HeightRequest" Value="36" />
+        <Setter Property="Padding" Value="16,0" />
     </Style>
 
     <Style x:Key="RejectButton" TargetType="Button">
@@ -267,8 +253,9 @@
         <Setter Property="TextColor" Value="{StaticResource Danger}" />
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="HeightRequest" Value="34" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="HeightRequest" Value="36" />
+        <Setter Property="Padding" Value="16,0" />
     </Style>
 
     <Style x:Key="BadgeSuccess" TargetType="Label">
@@ -290,7 +277,7 @@
     </Style>
 
     <Style x:Key="BadgeInfo" TargetType="Label">
-        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="TextColor" Value="{StaticResource PrimaryDark}" />
         <Setter Property="BackgroundColor" Value="{StaticResource InfoBg}" />
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
         <Setter Property="FontSize" Value="12" />
@@ -339,7 +326,7 @@
         <Setter Property="FontFamily" Value="OpenSansRegular" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="HeightRequest" Value="42" />
     </Style>
 
 </ResourceDictionary>
