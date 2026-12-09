@@ -114,10 +114,12 @@
                 <!-- Footer Sidebar: Info Akun & Keluar -->
                 <VerticalStackLayout Grid.Row="2" Spacing="8" Margin="0,12,0,0">
                     <Border BackgroundColor="{StaticResource SurfaceAlt}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="14,12">
-                        <VerticalStackLayout Spacing="2">
+                        <VerticalStackLayout Spacing="6">
                             <Label Text="AKUN HR" TextColor="{StaticResource TextSecondary}" FontSize="10" FontFamily="OpenSansSemibold" />
-                            <Label x:Name="LabelNamaAkun" Text="-" TextColor="{StaticResource TextPrimary}" FontFamily="OpenSansSemibold" FontSize="13" />
-                            <Label x:Name="LabelEmailAkun" Text="-" TextColor="{StaticResource TextSecondary}" FontSize="11" LineBreakMode="TailTruncation" />
+                            <Label x:Name="LabelNamaAkun" Text="-" TextColor="{StaticResource TextPrimary}" FontFamily="OpenSansSemibold" FontSize="13.5" LineBreakMode="WordWrap" />
+                            <Border BackgroundColor="{StaticResource InfoBg}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="8,3" HorizontalOptions="Start">
+                                <Label x:Name="LabelRoleAkun" Text="-" TextColor="{StaticResource PrimaryDark}" FontFamily="OpenSansSemibold" FontSize="10.5" LineBreakMode="NoWrap" />
+                            </Border>
                         </VerticalStackLayout>
                     </Border>
 
@@ -136,23 +138,9 @@
         </controls:FloatingCard>
 
         <!-- Konten Utama -->
-        <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="16">
-
-            <!-- Top bar tunggal -->
-            <controls:FloatingCard Grid.Row="0" Style="{StaticResource TopBarCard}">
-                <Grid ColumnDefinitions="*,Auto" Padding="4,0">
-                    <Label Grid.Column="0" x:Name="LabelBreadcrumb" Text="Operasional / Pemantauan absensi" TextColor="{StaticResource TextSecondary}" FontSize="13" VerticalOptions="Center" />
-                    <HorizontalStackLayout Grid.Column="1" Spacing="10" VerticalOptions="Center">
-                        <Border BackgroundColor="{StaticResource InfoBg}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="10,4">
-                            <Label Text="ADMIN HR" TextColor="{StaticResource PrimaryDark}" FontFamily="OpenSansSemibold" FontSize="11" />
-                        </Border>
-                        <Label x:Name="LabelNamaPengguna" Text="-" TextColor="{StaticResource TextPrimary}" FontFamily="OpenSansSemibold" FontSize="13" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-                </Grid>
-            </controls:FloatingCard>
-
+        <Grid Grid.Column="1" RowDefinitions="*">
             <!-- Frame halaman -->
-            <Frame x:Name="ContentFrame" Grid.Row="1" Padding="0" HasShadow="False" BorderColor="Transparent" BackgroundColor="Transparent" />
+            <Frame x:Name="ContentFrame" Grid.Row="0" Padding="0" HasShadow="False" BorderColor="Transparent" BackgroundColor="Transparent" />
         </Grid>
 
     </Grid>
